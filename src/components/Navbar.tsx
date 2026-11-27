@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { cn } from '../lib/utils'
 
 const linkBase =
@@ -7,6 +7,7 @@ const linkBase =
 
 export function Navbar() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [query, setQuery] = useState('')
 
   function submitSearch(event: React.FormEvent) {
@@ -16,6 +17,21 @@ export function Navbar() {
     setQuery('')
     navigate(`/search?q=${encodeURIComponent(trimmed)}`)
   }
+
+  // Live search: navigate to the results page as the user types. replace()
+  // keeps history clean; the results page mirrors the query into its input.
+  useEffect(() => {
+    const trimmed = query.trim()
+    if (!trimmed) return
+
+    const timeout = window.setTimeout(() => {
+      const target = `/search?q=${encodeURIComponent(trimmed)}`
+      if (location.pathname + location.search === target) return
+      navigate(target, { replace: location.pathname === '/search' })
+    }, 250)
+
+    return () => window.clearTimeout(timeout)
+  }, [query, location.pathname, location.search, navigate])
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-zinc-950/80 backdrop-blur-xl">

@@ -23,24 +23,48 @@ export function SearchPage() {
   const [input, setInput] = useState(urlQuery)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Keep the input in sync with URL changes (e.g. browser back/forward) by
-  // adjusting state during render — the documented React pattern for derived
-  // state, which avoids an effect-driven cascading render.
-  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery)
-  if (prevUrlQuery !== urlQuery) {
-    setPrevUrlQuery(urlQuery)
-    setInput(urlQuery)
-  }
+  // Results react to every keystroke; the ?q= parameter follows shortly
+  // after (debounced, replace) so deep links keep working without spamming
+  // the address bar mid-word. lastWritten tracks what this page has already
+  // written to the URL so external navigations (back/forward, navbar search)
+  // are adopted while our own writes are ignored.
+  const [lastWritten, setLastWritten] = useState(urlQuery)
 
   useEffect(() => {
-    inputRef.current?.focus()
+    const timeout = window.setTimeout(() => {
+      const next = input.trim()
+      if (next === lastWritten) return
+      setLastWritten(next)
+      setSearchParams(next ? { q: next } : {}, { replace: true })
+    }, 250)
+
+    return () => window.clearTimeout(timeout)
+  }, [input, lastWritten, setSearchParams])
+
+  // Adopt URL changes this page did not write (browser back/forward,
+  // navbar search).
+  useEffect(() => {
+    if (urlQuery === lastWritten) return
+    setLastWritten(urlQuery)
+    setInput(urlQuery)
+  }, [urlQuery, lastWritten])
+
+  useEffect(() => {
+    // Autofocus only for bare /search visits; when the navbar navigates here
+    // mid-typing, stealing focus would pull the user's keystrokes elsewhere.
+    if (!urlQuery) inputRef.current?.focus()
+    // Run once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const results = useMemo(() => searchLessons(index, urlQuery), [urlQuery])
+  const query = input.trim()
+  const results = useMemo(() => searchLessons(index, query), [query])
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
-    setSearchParams(input.trim() ? { q: input.trim() } : {}, { replace: true })
+    const next = input.trim()
+    setLastWritten(next)
+    setSearchParams(next ? { q: next } : {}, { replace: true })
   }
 
   return (
@@ -78,11 +102,13 @@ export function SearchPage() {
         </div>
       </form>
 
-      {urlQuery && (
+      {query && (
         <p className="mt-5 text-xs text-zinc-500" role="status" aria-live="polite">
           {results.length === 0
             ? 'No lessons match your search.'
-            : `${results.length} lesson${results.length === 1 ? '' : 's'} match “${urlQuery}”.`}
+            : `${results.length} lesson${results.length === 1 ? '' : 's'} ${
+                results.length === 1 ? 'matches' : 'match'
+              } “${query}”.`}
         </p>
       )}
 
@@ -125,7 +151,7 @@ export function SearchPage() {
         ))}
       </ul>
 
-      {urlQuery && results.length === 0 && (
+      {query && results.length === 0 && (
         <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
           <p className="text-sm font-medium text-zinc-300">Search tips</p>
           <ul className="mt-2 space-y-1.5 text-xs leading-6 text-zinc-500">

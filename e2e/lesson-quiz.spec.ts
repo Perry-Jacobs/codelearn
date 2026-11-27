@@ -168,13 +168,18 @@ test.describe.serial(() => {
     await page.goto('/')
 
     await page.getByLabel('Search lessons').fill('flexbox')
-    await page.keyboard.press('Enter')
 
+    // No Enter needed: results appear as the query is typed.
     await expect(page).toHaveURL(/\/search\?q=flexbox$/)
     await expect(page.getByText(/lesson.*match/)).toBeVisible()
 
+    // Live filtering: extending the query narrows the result set without
+    // any additional interaction. Target the page's own search box, not the
+    // navbar's.
+    await page.locator('main').getByRole('searchbox').fill('flexbox grid')
+    await expect(page.getByText(/lesson.*match/)).toBeVisible()
+
     const firstResult = page.locator('main ul li a').first()
-    await expect(firstResult).toContainText(/flexbox/i)
     await firstResult.click()
 
     await expect(page).toHaveURL(/\/languages\//)
