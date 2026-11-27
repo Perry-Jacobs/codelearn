@@ -2,9 +2,7 @@ import '../lib/monaco-environment'
 import { Editor, loader } from '@monaco-editor/react'
 import * as monaco from 'monaco-editor/editor/editor.api.js'
 import 'monaco-editor/languages/definitions/html/register.js'
-import 'monaco-editor/language/html/monaco.contribution.js'
 import 'monaco-editor/languages/definitions/css/register.js'
-import 'monaco-editor/language/css/monaco.contribution.js'
 import type { editor } from 'monaco-editor'
 
 loader.config({ monaco })

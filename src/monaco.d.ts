@@ -4,4 +4,4 @@ declare module 'monaco-editor/editor/editor.api.js' {
 
 declare module 'monaco-editor/languages/definitions/html/register.js'
 
-declare module 'monaco-editor/language/html/monaco.contribution.js'
+declare module 'monaco-editor/languages/definitions/css/register.js'

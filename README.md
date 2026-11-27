@@ -16,6 +16,7 @@ path and CSS has a 22-lesson beginner path; JavaScript is next on the roadmap.
 - Interactive fill-in-the-blank practice inside HTML and CSS chapters, with inline inputs that grow as you type, hints, and instant checking
 - **Editable Monaco code examples** in every HTML building block and full example: change the markup in place, watch the sandboxed preview update after a short debounce, and reset to the original code at any time
 - Monaco-powered full-snippet **code challenges** in every HTML and CSS lesson, lazy-loaded with HTML and CSS syntax highlighting, a sandboxed live preview, starter comments, hints, and checklist validation that includes tag-balance checks
+- Editors ship syntax highlighting only: hover/completion language services and their language workers are not bundled, keeping the editor payload about 38% smaller
 - On phones and tablets, the code challenge preview slides in from a **Preview** button, with a **Code** button to return to the editor
 - Lessons built from numbered **building blocks** so each tag,
   keyword, or concept is taught before it is combined into a full example
@@ -55,6 +56,7 @@ Open <http://localhost:5173>.
 | `npm run test` | Run unit tests (Vitest) |
 | `npm run test:watch` | Run unit tests in watch mode |
 | `npm run e2e` | Run Playwright end-to-end tests (auto-starts the dev server on port 4173) |
+| `npm run lh` | Run Lighthouse CI against the production build (scores + budgets, reports in `lighthouse-report/`) |
 | `npm run audit` | Check lesson-content consistency (quiz answer indexes, practice blanks, challenge data, duplicate ids) |
 | `npm run deploy` | Build and upload to Cloudflare Pages |
 

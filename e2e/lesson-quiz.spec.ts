@@ -93,6 +93,23 @@ test.describe.serial(() => {
     ).toBeVisible()
   })
 
+  test('loads the Monaco editor with syntax highlighting on a lesson', async ({
+    page,
+  }) => {
+    await page.goto(`/languages/${language.id}/lessons/${lesson.id}`)
+
+    // Code blocks live in the concept steps; walk to the first one.
+    await page.getByRole('button', { name: 'Next step' }).click()
+
+    // Code blocks lazily load the Monaco editor once scrolled into view.
+    const editor = page.locator('.monaco-editor').first()
+    await expect(editor).toBeVisible({ timeout: 20_000 })
+
+    // Syntax highlighting must survive any editor slimming: highlighted
+    // tokens carry the mtk* token classes.
+    await expect(editor.locator('span[class*=mtk]').first()).toBeVisible()
+  })
+
   test('navbar search finds lessons and opens the first result', async ({ page }) => {
     await page.goto('/')
 

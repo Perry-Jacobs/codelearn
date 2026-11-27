@@ -17,6 +17,10 @@ dist-ssr
 test-results
 playwright-report
 
+# Lighthouse
+lighthouse-report
+.lighthouseci
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
