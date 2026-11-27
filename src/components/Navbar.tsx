@@ -1,10 +1,22 @@
-import { Link, NavLink } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { cn } from '../lib/utils'
 
 const linkBase =
   'rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200'
 
 export function Navbar() {
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+
+  function submitSearch(event: React.FormEvent) {
+    event.preventDefault()
+    const trimmed = query.trim()
+    if (!trimmed) return
+    setQuery('')
+    navigate(`/search?q=${encodeURIComponent(trimmed)}`)
+  }
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-zinc-950/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -17,7 +29,19 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-1" aria-label="Main navigation">
+        <div className="flex items-center gap-2">
+          <form onSubmit={submitSearch} role="search" className="hidden sm:block">
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search lessons…"
+              aria-label="Search lessons"
+              className="w-40 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:w-56 lg:w-56 lg:focus:w-72"
+            />
+          </form>
+
+          <nav className="flex items-center gap-1" aria-label="Main navigation">
           <NavLink
             to="/"
             end
@@ -51,7 +75,8 @@ export function Navbar() {
           >
             Start learning
           </Link>
-        </nav>
+          </nav>
+        </div>
       </div>
     </header>
   )

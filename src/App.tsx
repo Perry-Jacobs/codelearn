@@ -7,6 +7,7 @@ import { LanguagePage } from './pages/LanguagePage'
 import { LessonPage } from './pages/LessonPage'
 import { NotFound } from './pages/NotFound'
 import { ProgressPage } from './pages/ProgressPage'
+import { SearchPage } from './pages/SearchPage'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
               element={<LessonPage />}
             />
             <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/search" element={<SearchPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

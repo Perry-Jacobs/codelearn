@@ -92,4 +92,21 @@ test.describe.serial(() => {
       page.getByRole('heading', { name: 'What you will learn' }),
     ).toBeVisible()
   })
+
+  test('navbar search finds lessons and opens the first result', async ({ page }) => {
+    await page.goto('/')
+
+    await page.getByLabel('Search lessons').fill('flexbox')
+    await page.keyboard.press('Enter')
+
+    await expect(page).toHaveURL(/\/search\?q=flexbox$/)
+    await expect(page.getByText(/lesson.*match/)).toBeVisible()
+
+    const firstResult = page.locator('main ul li a').first()
+    await expect(firstResult).toContainText(/flexbox/i)
+    await firstResult.click()
+
+    await expect(page).toHaveURL(/\/languages\//)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  })
 })

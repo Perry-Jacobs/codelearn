@@ -28,6 +28,7 @@ path and CSS has a 22-lesson beginner path; JavaScript is next on the roadmap.
 - Results include a score/progress card and a gift-box “Ka-boom!” celebration
 - A 60% score completes the lesson
 - Progress rings, per-course progress bars, and a dashboard with an overall completion rate
+- **Full-text search** across every lesson title, summary, takeaway, and code example, with a navbar search box, a deep-linkable `/search?q=` page, weighted ranking, and match snippets
 - "Continue learning" card on the home page
 - Progress and best quiz scores persisted in `localStorage`
 - Responsive dark UI built with Tailwind CSS, including keyboard-accessible quiz controls
