@@ -3,6 +3,8 @@ import { highlightCode } from '../lib/highlight'
 import { cn, languageLabel } from '../lib/utils'
 import { HtmlPreview } from './HtmlPreview'
 
+const COPY_FEEDBACK_MS = 1600
+
 const MonacoCodeEditor = lazy(() =>
   import('./MonacoCodeEditor').then((module) => ({
     default: module.MonacoCodeEditor,
@@ -49,6 +51,7 @@ export function CodeBlock({
     () => typeof IntersectionObserver === 'undefined',
   )
   const codePanelRef = useRef<HTMLDivElement>(null)
+  const copyTimerRef = useRef<number | null>(null)
   const canPreview = showPreview && language === 'html'
   const editable = canPreview
   const showEditor = editable && active && editorInView
@@ -106,8 +109,19 @@ export function CodeBlock({
     }
 
     setCopied(true)
-    window.setTimeout(() => setCopied(false), 1600)
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null
+      setCopied(false)
+    }, COPY_FEEDBACK_MS)
   }
+
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
+    },
+    [],
+  )
 
   function resetCode() {
     setDraft(code)

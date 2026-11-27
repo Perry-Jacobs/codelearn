@@ -778,7 +778,7 @@ export function Quiz({
           <p className="mt-1 text-sm text-zinc-300">
             You scored {score} of {displayedQuestions.length} ({percent}%).{' '}
             {passed
-              ? alreadyComplete || percent >= PASS_PERCENT
+              ? alreadyComplete
                 ? 'This lesson is marked complete.'
                 : ''
               : `You need ${PASS_PERCENT}% to complete this lesson. Review the explanations and try again.`}

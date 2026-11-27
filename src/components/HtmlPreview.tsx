@@ -15,6 +15,14 @@ function withRootBase(code: string): string {
     return code.replace(/<head[^>]*>/i, (match) => `${match}\n    ${base}`)
   }
 
+  // Keep the base tag after an optional doctype so the document never falls
+  // back to quirks mode.
+  const doctype = /\s*<!doctype\s+html\s*>/i.exec(code)
+  if (doctype?.index !== undefined) {
+    const insertAt = doctype.index + doctype[0].length
+    return `${code.slice(0, insertAt)}\n${base}${code.slice(insertAt)}`
+  }
+
   return `${base}\n${code}`
 }
 
