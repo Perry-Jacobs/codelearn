@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { InlineText } from './Prose'
 import { LessonSection } from './LessonSection'
 import { Quiz } from './Quiz'
@@ -212,9 +212,16 @@ export function LessonTabs({
   const tabIds = useMemo(() => new Set(tabs.map((tab) => tab.id)), [tabs])
   const { isComplete } = useProgress()
   const complete = isComplete(lessonKey)
-  const [activeId, setActiveId] = useState(
-    () => readActiveChapter(lessonKey, tabIds) ?? tabs[0]?.id ?? 'overview',
-  )
+  // The active chapter is mirrored into the ?chapter= query parameter so any
+  // chapter can be deep-linked, shared, and bookmarked. The URL wins over the
+  // stored last-viewed chapter; an invalid value falls back to storage.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedChapter = searchParams.get('chapter')
+  const initialChapter =
+    requestedChapter && tabIds.has(requestedChapter)
+      ? requestedChapter
+      : (readActiveChapter(lessonKey, tabIds) ?? tabs[0]?.id ?? 'overview')
+  const [activeId, setActiveId] = useState(initialChapter)
   const [visited, setVisited] = useState<Set<string>>(() => {
     if (complete) return new Set(tabIds)
 
@@ -223,8 +230,11 @@ export function LessonTabs({
     const next = new Set(stored)
     if (initial) next.add(initial)
 
-    const recent = readActiveChapter(lessonKey, tabIds)
-    if (recent) next.add(recent)
+    if (tabIds.has(initialChapter)) next.add(initialChapter)
+    else {
+      const recent = readActiveChapter(lessonKey, tabIds)
+      if (recent) next.add(recent)
+    }
     return next
   })
   const [celebrate, setCelebrate] = useState(false)
@@ -283,6 +293,8 @@ export function LessonTabs({
       if (current.has(id)) return current
       return new Set(current).add(id)
     })
+    // Replace (not push) so chapter switches do not flood browser history.
+    setSearchParams({ chapter: id }, { replace: true })
   }
 
   function moveStep(delta: number) {

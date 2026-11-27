@@ -72,4 +72,24 @@ test.describe.serial(() => {
     // The lesson page reflects completion.
     await expect(page.getByText('✓ Completed')).toBeVisible()
   })
+
+  test('deep-links a chapter via ?chapter= and keeps the URL in sync', async ({
+    page,
+  }) => {
+    // A shared link straight to the quiz chapter opens it immediately.
+    await page.goto(`/languages/${language.id}/lessons/${lesson.id}?chapter=quiz`)
+    await expect(page.getByRole('heading', { name: 'Knowledge check' })).toBeVisible()
+    await expect(page.locator('fieldset').first()).toBeVisible()
+
+    // Switching chapters mirrors the choice into the URL.
+    await page.getByRole('button', { name: 'Wrap-up and takeaways' }).click()
+    await expect(page).toHaveURL(/chapter=wrap-up$/)
+    await expect(page.getByText('Key takeaways')).toBeVisible()
+
+    // An unknown chapter value is ignored: the overview still renders.
+    await page.goto(`/languages/${language.id}/lessons/${lesson.id}?chapter=bogus`)
+    await expect(
+      page.getByRole('heading', { name: 'What you will learn' }),
+    ).toBeVisible()
+  })
 })

@@ -20,6 +20,7 @@ path and CSS has a 22-lesson beginner path; JavaScript is next on the roadmap.
 - Lessons built from numbered **building blocks** so each tag,
   keyword, or concept is taught before it is combined into a full example
 - Chapter-list lesson reader: **Start → building blocks → wrap-up → quiz**, with a course-style chapter list, collapsible course/chapter rails that open from their toggle buttons, and one chapter visible at a time
+- **Deep-linkable chapters**: the active lesson chapter is mirrored into the URL (`?chapter=quiz`), so any chapter can be bookmarked or shared; the URL wins over the last-viewed chapter and invalid values fall back gracefully
 - Reopens at the last chapter viewed; per-lesson chapter progress is saved in `localStorage`, with animated completion checks and a celebratory toast when a lesson is passed
 - Editable, syntax-highlighted code samples with comments, a one-click copy button, and a toggleable slide-in sandboxed live preview for HTML lesson examples and building-block snippets
 - HTML and CSS use a one-question-at-a-time carousel, drawing 5–6 random questions from a 12–24-question bank each attempt
