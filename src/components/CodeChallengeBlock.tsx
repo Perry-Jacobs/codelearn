@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { CodeChallengeCheck, CodeChallengeSection } from '../content/types'
 import { validateTagStructure } from '../lib/html-validation'
+import { withRootBase } from '../lib/preview-base'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { cn } from '../lib/utils'
 
@@ -280,7 +281,7 @@ export function CodeChallengeBlock({
                   </div>
                   <iframe
                     title={`${section.title} preview`}
-                    srcDoc={previewCode}
+                    srcDoc={withRootBase(previewCode)}
                     sandbox=""
                     referrerPolicy="no-referrer"
                     className="h-[220px] w-full border-0 bg-white"

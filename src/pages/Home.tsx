@@ -217,8 +217,10 @@ export function Home() {
               Start with HTML and CSS.
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-400">
-              Two available tracks with 38 beginner lessons, runnable examples, and a
-              short quiz after every lesson. JavaScript is next on the roadmap.
+              {availableLanguages.length} available{' '}
+              {plural(availableLanguages.length, 'track', 'tracks').toLowerCase()} with{' '}
+              {totalLessons} beginner lessons, runnable examples, and a short quiz after
+              every lesson. JavaScript is next on the roadmap.
             </p>
           </div>
 

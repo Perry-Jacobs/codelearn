@@ -582,107 +582,107 @@ export function Quiz({
           <>
             <div className="mt-6">
               <div className="flex items-center justify-between gap-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-              Question {safeIndex + 1} of {displayedQuestions.length}
-            </p>
-            <p className="text-[11px] text-zinc-500">
-              {answeredCount} of {displayedQuestions.length} answered
-            </p>
-          </div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+                  Question {safeIndex + 1} of {displayedQuestions.length}
+                </p>
+                <p className="text-[11px] text-zinc-500">
+                  {answeredCount} of {displayedQuestions.length} answered
+                </p>
+              </div>
 
-          <div
-            className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"
-            role="progressbar"
-            aria-valuenow={safeIndex + 1}
-            aria-valuemin={1}
-            aria-valuemax={displayedQuestions.length}
-            aria-label={`Quiz question ${safeIndex + 1} of ${displayedQuestions.length}`}
-          >
-            <div
-              className="h-full rounded-full transition-all duration-500 ease-out"
-              style={{
-                width: `${((safeIndex + 1) / displayedQuestions.length) * 100}%`,
-                backgroundColor: accent,
-              }}
-            />
-          </div>
+              <div
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"
+                role="progressbar"
+                aria-valuenow={safeIndex + 1}
+                aria-valuemin={1}
+                aria-valuemax={displayedQuestions.length}
+                aria-label={`Quiz question ${safeIndex + 1} of ${displayedQuestions.length}`}
+              >
+                <div
+                  className="h-full rounded-full transition-all duration-500 ease-out"
+                  style={{
+                    width: `${((safeIndex + 1) / displayedQuestions.length) * 100}%`,
+                    backgroundColor: accent,
+                  }}
+                />
+              </div>
 
-          <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Quiz questions">
-            {displayedQuestions.map((question, index) => {
-              const answer = answers[index]
-              const answered = isAnswerFilled(question, answer)
-              const current = index === safeIndex
-              const correct = submitted && isAnswerCorrect(question, answer)
-              const wrong = submitted && answered && !correct
+              <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Quiz questions">
+                {displayedQuestions.map((question, index) => {
+                  const answer = answers[index]
+                  const answered = isAnswerFilled(question, answer)
+                  const current = index === safeIndex
+                  const correct = submitted && isAnswerCorrect(question, answer)
+                  const wrong = submitted && answered && !correct
 
-              return (
+                  return (
+                    <button
+                      key={question.id}
+                      type="button"
+                      onClick={() => goTo(index)}
+                      aria-current={current ? 'step' : undefined}
+                      aria-label={`Question ${index + 1}${answered ? ', answered' : ', unanswered'}`}
+                      className={cn(
+                        'flex h-7 min-w-7 items-center justify-center rounded-md border px-2 font-mono text-[10px] transition',
+                        current
+                          ? 'border-white/30 bg-white/[0.08] text-zinc-100'
+                          : 'border-white/[0.08] text-zinc-500 hover:border-white/20 hover:text-zinc-200',
+                        correct &&
+                          'border-emerald-400/40 bg-emerald-400/10 text-emerald-300',
+                        wrong && 'border-rose-400/40 bg-rose-400/10 text-rose-300',
+                      )}
+                    >
+                      {submitted ? (correct ? '✓' : wrong ? '✕' : index + 1) : answered ? '•' : index + 1}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="mt-5">{currentQuestion && renderQuestion(currentQuestion, safeIndex)}</div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-5">
+              <button
+                type="button"
+                onClick={() => goTo(safeIndex - 1)}
+                disabled={safeIndex === 0}
+                className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <span aria-hidden="true">←</span>
+                Previous
+              </button>
+
+              <span className="hidden text-[11px] text-zinc-600 sm:block">
+                {isLast
+                  ? allAnswered
+                    ? 'Ready to check your score?'
+                    : 'Complete every question to finish'
+                  : currentQuestion && isInputQuestion(currentQuestion)
+                    ? 'Type your answer, then continue'
+                    : 'Pick an answer, then continue'}
+              </span>
+
+              {!submitted ? (
                 <button
-                  key={question.id}
                   type="button"
-                  onClick={() => goTo(index)}
-                  aria-current={current ? 'step' : undefined}
-                  aria-label={`Question ${index + 1}${answered ? ', answered' : ', unanswered'}`}
-                  className={cn(
-                    'flex h-7 min-w-7 items-center justify-center rounded-md border px-2 font-mono text-[10px] transition',
-                    current
-                      ? 'border-white/30 bg-white/[0.08] text-zinc-100'
-                      : 'border-white/[0.08] text-zinc-500 hover:border-white/20 hover:text-zinc-200',
-                    correct &&
-                      'border-emerald-400/40 bg-emerald-400/10 text-emerald-300',
-                    wrong && 'border-rose-400/40 bg-rose-400/10 text-rose-300',
-                  )}
+                  onClick={handleNext}
+                  disabled={isLast && !allAnswered}
+                  className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:bg-white/20 disabled:text-zinc-500"
                 >
-                  {submitted ? (correct ? '✓' : wrong ? '✕' : index + 1) : answered ? '•' : index + 1}
+                  {isLast ? 'Finish quiz' : 'Next question'}
+                  <span aria-hidden="true">→</span>
                 </button>
-              )
-            })}
-          </div>
-        </div>
-
-        <div className="mt-5">{currentQuestion && renderQuestion(currentQuestion, safeIndex)}</div>
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-5">
-          <button
-            type="button"
-            onClick={() => goTo(safeIndex - 1)}
-            disabled={safeIndex === 0}
-            className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <span aria-hidden="true">←</span>
-            Previous
-          </button>
-
-          <span className="hidden text-[11px] text-zinc-600 sm:block">
-            {isLast
-              ? allAnswered
-                ? 'Ready to check your score?'
-                : 'Complete every question to finish'
-              : currentQuestion && isInputQuestion(currentQuestion)
-                ? 'Type your answer, then continue'
-                : 'Pick an answer, then continue'}
-          </span>
-
-          {!submitted ? (
-            <button
-              type="button"
-              onClick={handleNext}
-              disabled={isLast && !allAnswered}
-              className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:bg-white/20 disabled:text-zinc-500"
-            >
-              {isLast ? 'Finish quiz' : 'Next question'}
-              <span aria-hidden="true">→</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => goTo(safeIndex + 1)}
-              disabled={safeIndex === displayedQuestions.length - 1}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              Next
-              <span aria-hidden="true">→</span>
-            </button>
-          )}
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => goTo(safeIndex + 1)}
+                  disabled={safeIndex === displayedQuestions.length - 1}
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  Next
+                  <span aria-hidden="true">→</span>
+                </button>
+              )}
             </div>
           </>
         )}
