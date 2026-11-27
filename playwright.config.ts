@@ -21,5 +21,15 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chrome',
+      // Locally, drive the system-installed Chrome so no browser download is
+      // needed. CI installs its own chromium via `playwright install`.
+      use: {
+        ...devices['Desktop Chrome'],
+        ...(process.env.CI ? {} : { channel: 'chrome' }),
+      },
+    },
+  ],
 })
