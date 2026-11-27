@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test'
+import { languages } from '../src/content'
+import { lessonKey } from '../src/lib/course'
+import { buildQuizAnswerPlans, matchQuestion } from './quiz-answers'
+
+const language = languages.find((entry) => entry.id === 'html')!
+const lesson = language.lessons[0]
+const key = lessonKey(language.id, lesson.id)
+
+test.describe.serial(() => {
+  // Clean progress storage so the run always starts from the same state.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.clear())
+  })
+
+  test('learner walks to the quiz, passes it, and progress is recorded', async ({
+    page,
+  }) => {
+    const plans = buildQuizAnswerPlans(lesson.quiz)
+
+    await page.goto(`/languages/${language.id}/lessons/${lesson.id}`)
+    await expect(
+      page.getByRole('heading', { level: 1, name: lesson.title }),
+    ).toBeVisible()
+
+    // Jump straight to the quiz chapter from the chapter rail.
+    await page.getByRole('button', { name: 'Knowledge check' }).click()
+    await expect(page.getByRole('heading', { name: 'Knowledge check' })).toBeVisible()
+    await expect(page.locator('fieldset').first()).toBeVisible()
+
+    // Answer every question correctly, then finish. The quiz is a carousel:
+    // one question at a time, "Next question" until the last, "Finish quiz".
+    for (let index = 0; ; index += 1) {
+      expect(index).toBeLessThan(10) // Guard against an unexpected carousel state.
+
+      const legendText = (await page.locator('fieldset legend').textContent()) ?? ''
+      const plan = matchQuestion(legendText, plans)
+      expect(plan, `no content question matches legend: ${legendText}`).toBeTruthy()
+
+      if (plan!.typeText !== undefined) {
+        await page.getByLabel('Your answer').fill(plan!.typeText)
+      } else {
+        await page
+          .locator('label')
+          .filter({ has: page.locator(`input[type="radio"][value="${plan!.optionIndex}"]`) })
+          .first()
+          .click()
+      }
+
+      const nextButton = page.getByRole('button', { name: 'Next question' })
+      if (await nextButton.isVisible()) {
+        await nextButton.click()
+        continue
+      }
+
+      await page.getByRole('button', { name: 'Finish quiz' }).click()
+      break
+    }
+
+    // Every answer was correct, so the run must be a full pass.
+    const result = page.getByRole('status').first()
+    await expect(result).toContainText('Ka-boom! You passed.')
+    await expect(result).toContainText(/You scored \d+ of \d+ \(100%\)/)
+
+    // Progress is persisted in localStorage under the stable key.
+    const progress = JSON.parse(
+      await page.evaluate(() => localStorage.getItem('codelearn:progress:v1') ?? '{}'),
+    ) as { completed: string[]; bestScores: Record<string, number> }
+    expect(progress.completed).toContain(key)
+    expect(progress.bestScores[key]).toBe(100)
+
+    // The lesson page reflects completion.
+    await expect(page.getByText('✓ Completed')).toBeVisible()
+  })
+})

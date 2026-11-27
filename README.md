@@ -52,8 +52,11 @@ Open <http://localhost:5173>.
 | `npm run lint` | Run oxlint |
 | `npm run test` | Run unit tests (Vitest) |
 | `npm run test:watch` | Run unit tests in watch mode |
+| `npm run e2e` | Run Playwright end-to-end tests (auto-starts the dev server on port 4173) |
 | `npm run audit` | Check lesson-content consistency (quiz answer indexes, practice blanks, challenge data, duplicate ids) |
 | `npm run deploy` | Build and upload to Cloudflare Pages |
+
+The first local E2E run needs a browser binary once: `npx playwright install chromium`.
 
 ## Deploy to Cloudflare Pages
 
