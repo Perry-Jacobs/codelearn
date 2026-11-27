@@ -64,6 +64,8 @@ function sectionTexts(sections: Section[]): string[] {
       texts.push(section.title, section.instructions, section.template)
     } else if (section.type === 'code-challenge') {
       texts.push(section.title, section.instructions, section.prompt, section.starterCode)
+    } else if (section.type === 'playground') {
+      texts.push(section.title, section.instructions, section.html, section.js)
     }
   }
   return texts

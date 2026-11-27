@@ -128,6 +128,42 @@ test.describe.serial(() => {
     ).toBeVisible()
   })
 
+  test('javascript playground runs code and shows console output', async ({ page }) => {
+    // The first JS lesson's playground logs on load; its host html is empty,
+    // so the Console tab is selected automatically.
+    await page.goto('/languages/javascript/lessons/what-is-javascript?chapter=wrap-up')
+
+    await expect(page.getByRole('button', { name: 'JS' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'HTML' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'CSS' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Console', exact: true })).toBeVisible()
+
+    // The starter code ran inside the sandbox and its log is shown.
+    await expect(page.getByRole('log')).toContainText('Hello, world!')
+    await expect(page.getByRole('log')).toContainText('5')
+  })
+
+  test('the DOM playground reacts to clicks inside the sandbox', async ({ page }) => {
+    await page.goto('/languages/javascript/lessons/the-dom?chapter=wrap-up')
+
+    // The DOM lesson's playground has visible HTML, so the Page tab is open.
+    const sandbox = page.frameLocator('iframe[title*="counter" i]')
+    await expect(sandbox.locator('#counter')).toContainText('0 clicks')
+
+    // A click can race the sandbox script attachment, so retry the whole
+    // click-and-verify cycle until the counter moves off zero.
+    await expect(async () => {
+      await sandbox.locator('#plus').click()
+      await expect(sandbox.locator('#counter')).not.toHaveText('0 clicks', {
+        timeout: 1000,
+      })
+    }).toPass({ timeout: 15_000 })
+
+    // The click handler also logged to the console tab.
+    await page.getByRole('button', { name: 'Console', exact: true }).click()
+    await expect(page.getByRole('log')).toContainText(/clicked! \d+/)
+  })
+
   test('navbar search finds lessons and opens the first result', async ({ page }) => {
     await page.goto('/')
 

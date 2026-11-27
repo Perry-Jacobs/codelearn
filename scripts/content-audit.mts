@@ -10,6 +10,7 @@
 import { languages } from '../src/content/index'
 import type {
   CodeChallengeSection,
+  PlaygroundSection,
   Language,
   Lesson,
   PracticeSection,
@@ -111,6 +112,13 @@ function auditSection(
   if (section.type === 'callout' && !['tip', 'note', 'warning'].includes(section.tone)) {
     report(`${where}: unknown callout tone "${(section as { tone: string }).tone}"`)
   }
+
+  if (section.type === 'playground') {
+    const playground = section as PlaygroundSection
+    if (!playground.js?.trim()) report(`${where}: playground has no js`)
+    if (playground.html === undefined) report(`${where}: playground missing html`)
+    if (playground.css === undefined) report(`${where}: playground missing css`)
+  }
 }
 
 /** Practice and code-challenge titles become DOM ids, so they must be unique within a lesson. */
@@ -118,7 +126,7 @@ function auditSectionTitleSlugs(language: Language, lesson: Lesson) {
   const seenSlugs = new Set<string>()
 
   for (const section of lesson.sections) {
-    if (section.type !== 'practice' && section.type !== 'code-challenge') continue
+    if (section.type !== 'practice' && section.type !== 'code-challenge' && section.type !== 'playground') continue
     const id = section.title.replace(/\s+/g, '-').toLowerCase()
     if (seenSlugs.has(id)) {
       report(`${language.id}/${lesson.id}: duplicate section title slug "${id}"`)

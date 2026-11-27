@@ -1,6 +1,7 @@
 import { Callout } from './Callout'
 import { CodeBlock } from './CodeBlock'
 import { CodeChallengeBlock } from './CodeChallengeBlock'
+import { CodeSandboxBlock } from './CodeSandboxBlock'
 import { PracticeBlock } from './PracticeBlock'
 import { InlineText, Prose } from './Prose'
 import type { Section } from '../content/types'
@@ -111,6 +112,9 @@ export function LessonSection({
 
     case 'code-challenge':
       return <CodeChallengeBlock section={section} accent={accent} active={active} />
+
+    case 'playground':
+      return <CodeSandboxBlock section={section} accent={accent} active={active} />
 
     default:
       return null

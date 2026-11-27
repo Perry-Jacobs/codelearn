@@ -81,6 +81,25 @@ console.log('Hello!');
           content:
             'Every example in this track prints with `console.log`. Type the examples into the Console tab of DevTools yourself — reading code teaches recognition, but typing it teaches recall.',
         },
+        {
+          type: 'text',
+          content:
+            '**Where JavaScript lives.** In a real page, JavaScript arrives through a `script` element. It is usually the last thing in the body, or loaded with the `defer` attribute, so the HTML exists before the code touches it. The HTML track showed `<script src="app.js" defer></script>` — that line is the bridge between the two languages.',
+        },
+        {
+          type: 'playground',
+          title: 'Run JavaScript live',
+          instructions:
+            'This is a real script running in a locked-down frame. Open the Console tab to see the output, edit the JS tab, and the page reloads as you type.',
+          html: '',
+          css: '',
+          js: `// Edit this code — the preview reloads as you type
+console.log('Hello, world!');
+console.log(2 + 3);
+console.log('2' + '3');   // strings glue together instead of adding
+
+// Try changing the text or the numbers above.`,
+        },
       ],
       takeaways: [
         'JavaScript is a programming language: it remembers, decides, repeats, and reacts',
@@ -324,6 +343,33 @@ console.log(cartTotal, currency);           // 20 'EUR'`,
           content:
             'You will meet `var` in older tutorials. It declares variables with quirky, error-prone scoping rules that `let` and `const` fixed in 2015. Write `const` and `let`; read `var` only when you must maintain old code.',
         },
+        {
+          type: 'concept',
+          title: 'Reading before declaring throws an error',
+          content:
+            'A variable does not exist until its line runs. Using `score` before `let score = 0` throws a `ReferenceError: Cannot access \'score\' before initialization` — JavaScript protecting you from reading a box that has not been built yet. Declare first, use after, top to bottom.',
+          language: 'javascript',
+          code: `console.log(score);   // ReferenceError!
+let score = 0;`,
+        },
+        {
+          type: 'playground',
+          title: 'Play with variables',
+          instructions:
+            'Change the values, reassign score a few times, and watch the Console tab. Try assigning to maxLives to see the const error for yourself.',
+          html: '',
+          css: '',
+          js: `let score = 0;
+console.log('start:', score);
+
+score = score + 10;   // read, add, store back
+console.log('after bonus:', score);
+
+const maxLives = 3;
+console.log('lives:', maxLives);
+
+// Try: score = score * 2;  or  maxLives = 5;  (a TypeError!)`,
+        },
       ],
       takeaways: [
         '`let` declares a variable whose value can be reassigned',
@@ -532,6 +578,38 @@ console.log('quiet'.toUpperCase());       // 'QUIET'`,
           content:
             '`Number("abc")` gives `NaN` — a special number meaning "this arithmetic made no sense". Any arithmetic with NaN stays NaN, and it silently poisons results. Validate conversions before trusting them.',
         },
+        {
+          type: 'concept',
+          title: 'Numbers come with their own toolbox',
+          content:
+            'Numbers are more than arithmetic. `Math.round`, `Math.floor`, and `Math.ceil` round up or down; `.toFixed(2)` formats money with exactly two decimals; `Math.max` and `Math.min` compare a list at a glance. These live on `Math` (rounding) and on the value itself (`.toFixed`).',
+          language: 'javascript',
+          code: `console.log(Math.round(4.6));       // 5
+console.log(Math.floor(4.9));       // 4
+console.log(Math.ceil(4.1));        // 5
+console.log((19.99).toFixed(2));    // '19.99' — a string!
+console.log(Math.max(3, 9, 6));     // 9`,
+        },
+        {
+          type: 'playground',
+          title: 'Play with numbers and strings',
+          instructions:
+            'Watch each line in the Console tab. Change name, do your own arithmetic, and try to break a conversion with Number("abc").',
+          html: '',
+          css: '',
+          js: `const name = 'Ada';
+const price = 4.5;
+
+console.log(\`Hello, \${name}!\`);
+console.log(\`Two coffees: \${price * 2}\`);
+
+console.log('5' + 2);            // joining wins
+console.log(Number('5') + 2);    // real arithmetic
+
+console.log((19.99).toFixed(2)); // money formatting
+
+// Try: console.log(Number('abc') + 1);  — meet NaN`,
+        },
       ],
       takeaways: [
         '`*` and `/` bind tighter than `+` and `-`; parentheses override',
@@ -719,6 +797,34 @@ console.log(user && user.name);     // null
 // || falls back to a default when the left side is falsy
 const name = user || 'Guest';
 console.log(name);                  // 'Guest'`,
+        },
+        {
+          type: 'concept',
+          title: 'Falsy values: the short list worth memorising',
+          content:
+            'When a value is used as a question, a few specific values count as `false`: `false`, `0`, `""` (empty string), `null`, `undefined`, and `NaN`. **Everything else is truthy** — including `"0"`, `[]`, and `{}`. This list explains many surprises: `if (0)` skips, `if ("0")` runs.',
+          language: 'javascript',
+          code: `if (0) console.log('runs');        // skipped
+if ('') console.log('runs');       // skipped
+if ('0') console.log('runs!');     // runs — non-empty string
+if ([]) console.log('runs too');   // runs — empty array is truthy`,
+        },
+        {
+          type: 'playground',
+          title: 'Ask questions live',
+          instructions:
+            'Predict each line before opening the Console tab, then check yourself. Change age to 16, or flip hasTicket, and watch the answers change.',
+          html: '',
+          css: '',
+          js: `const age = 20;
+const hasTicket = true;
+
+console.log('adult?', age >= 18);
+console.log('can enter?', age >= 18 && hasTicket);
+console.log('strict 5 vs "5":', 5 === '5');
+console.log('loose 5 vs "5":', 5 == '5');   // the trap
+
+// Try: console.log(Boolean('0'), Boolean(0));`,
         },
       ],
       takeaways: [
@@ -947,6 +1053,30 @@ if (score >= {{topCutoff}}) {
           content:
             '`if (x = 5)` assigns 5 to x and then runs the branch (5 is truthy) — almost never what you meant. Compare with `===`, and let your editor or linter flag the mistake.',
         },
+        {
+          type: 'text',
+          content:
+            '**Nested ifs vs &&.** A common beginner shape is an if inside an if: first check one thing, then another. That works, but it nests deeper with every question. When both questions must hold, `&&` flattens the pyramid back into one line — and the early-return style you will meet in functions does the same job from the other direction. Keep nesting for the cases where the inner code genuinely depends on more than the condition.',
+        },
+        {
+          type: 'playground',
+          title: 'Branch a real grade',
+          instructions:
+            'Change score in the JS tab and watch which branch runs. Try 95, 84, 71, and 12 — exactly one branch answers each time.',
+          html: '',
+          css: '',
+          js: `const score = 84;
+
+if (score >= 90) {
+  console.log('Grade A');
+} else if (score >= 80) {
+  console.log('Grade B');
+} else if (score >= 70) {
+  console.log('Grade C');
+} else {
+  console.log('Keep practising');
+}`,
+        },
       ],
       takeaways: [
         '`if` runs its block only when the condition is true',
@@ -1173,6 +1303,46 @@ console.log(total);   // 13.5`,
           content:
             'You will meet arrow functions (`const add = (a, b) => a + b`) — a shorter syntax for the same idea — in real-world code. Master plain declarations first; the pieces transfer directly.',
         },
+        {
+          type: 'concept',
+          title: 'Arrow functions: the short form',
+          content:
+            'The community writes small functions as **arrow functions**: `const double = (n) => n * 2`. It is the same idea with less ceremony — parameters in parentheses, an arrow, then either an expression returned directly (no braces, no return) or a normal block with braces and an explicit return. You will see both forms everywhere from now on.',
+          language: 'javascript',
+          code: `// These two are equivalent
+function doubleLong(n) {
+  return n * 2;
+}
+const double = (n) => n * 2;
+
+console.log(double(21));   // 42
+
+// With a body, braces and return come back
+const greet = (name) => {
+  const message = \`Hello, \${name}!\`;
+  return message;
+};
+console.log(greet('Ada'));`,
+        },
+        {
+          type: 'playground',
+          title: 'Build and call functions',
+          instructions:
+            'Call each function with new arguments — add more console.log lines with different inputs and watch the results.',
+          html: '',
+          css: '',
+          js: `function add(a, b) {
+  return a + b;
+}
+
+console.log(add(2, 3));
+console.log(add(10, 5) * 2);
+
+const shout = (text) => text.toUpperCase();
+console.log(shout('it works'));
+
+// Try: write a function area(width, height) that returns width * height`,
+        },
       ],
       takeaways: [
         'Defining a function stores it; calling it with `()` runs it',
@@ -1387,6 +1557,38 @@ console.log(taken);                 // 'bread'`,
           explanation:
             'push grows the array, length reports its size, and pop removes the last item and returns it.',
         },
+        {
+          type: 'concept',
+          title: 'More array tools you will meet',
+          content:
+            'Beyond push and pop, three read-only tools come up constantly: `.indexOf(value)` tells you where an item lives (`-1` when missing), `.includes(value)` answers yes/no, and `.join(separator)` glues items into one string. None of them change the array.',
+          language: 'javascript',
+          code: `const skills = ['HTML', 'CSS', 'JavaScript'];
+
+console.log(skills.indexOf('CSS'));      // 1
+console.log(skills.includes('CSS'));     // true
+console.log(skills.includes('Rust'));    // false
+console.log(skills.join(' + '));         // 'HTML + CSS + JavaScript'`,
+        },
+        {
+          type: 'playground',
+          title: 'Grow and shrink a list',
+          instructions:
+            'Push more items, pop a few, and log the array between steps. Try cart.includes("tea") after removing it.',
+          html: '',
+          css: '',
+          js: `const cart = ['apple', 'bread'];
+
+cart.push('tea');
+console.log(cart);
+console.log('items:', cart.length);
+
+console.log('first:', cart[0]);
+console.log('removed:', cart.pop());
+console.log(cart);
+
+// Try: console.log(cart.join(', '));`,
+        },
       ],
       takeaways: [
         'Arrays are ordered lists created with `[...]`',
@@ -1597,6 +1799,49 @@ for (const number of numbers) {
 // 4
 // (9 is big, so the loop stops before reaching 3)`,
         },
+        {
+          type: 'concept',
+          title: 'Loops build values, not just logs',
+          content:
+            'Loops are not only for printing — they **accumulate**. Start a variable before the loop, add to it inside, and use the result after. That shape (accumulate over a list) powers totals, joined strings, and later, building whole page sections from data.',
+          language: 'javascript',
+          code: `const rows = ['HTML', 'CSS', 'JavaScript'];
+
+let listHtml = '<ul>';
+for (const row of rows) {
+  listHtml = listHtml + \`  <li>\${row}</li>\\n\`;
+}
+listHtml = listHtml + '</ul>';
+
+console.log(listHtml);
+// <ul>
+//   <li>HTML</li>
+//   <li>CSS</li>
+//   <li>JavaScript</li>
+// </ul>`,
+        },
+        {
+          type: 'playground',
+          title: 'Repeat work live',
+          instructions:
+            'Count with for, visit with for...of, and total prices. Change the arrays and watch every line re-run.',
+          html: '',
+          css: '',
+          js: `const skills = ['HTML', 'CSS', 'JavaScript'];
+
+for (let i = 0; i < skills.length; i++) {
+  console.log((i + 1) + '. ' + skills[i]);
+}
+
+let total = 0;
+const prices = [4, 3, 5];
+for (const price of prices) {
+  total = total + price;
+}
+console.log('total:', total);
+
+// Try: for (const s of skills) { console.log(s.toUpperCase()); }`,
+        },
       ],
       takeaways: [
         '`for (start; condition; step)` repeats a counted number of rounds; `i++` means add 1',
@@ -1806,6 +2051,49 @@ const cart = [
   { name: 'Tea', price: 3.5, quantity: 2 },
   { name: 'Mug', price: 6, quantity: 1 },
 ];`,
+        },
+        {
+          type: 'concept',
+          title: 'Objects can hold functions too',
+          content:
+            'A property whose value is a function is called a **method** — behaviour attached to data. `user.speak()` calls it like any function. This is the seed of everything from array methods (`skills.push`) to full objects in frameworks.',
+          language: 'javascript',
+          code: `const dog = {
+  name: 'Rex',
+  speak() {
+    return \`\${this.name} says woof\`;
+  },
+};
+
+console.log(dog.speak());   // Rex says woof
+
+// The array methods you know are methods too:
+const skills = ['HTML', 'CSS'];
+console.log(skills.join(' + '));   // 'HTML + CSS'`,
+        },
+        {
+          type: 'playground',
+          title: 'Group data with objects',
+          instructions:
+            'Read and update properties, then loop the array of objects. Try adding a new property with dot assignment.',
+          html: '',
+          css: '',
+          js: `const user = { name: 'Ada', age: 36 };
+
+console.log(user.name);
+user.age = 37;
+console.log(user);
+
+const users = [
+  { name: 'Ada', age: 36 },
+  { name: 'Grace', age: 45 },
+];
+
+for (const person of users) {
+  console.log(person.name + ' is ' + person.age);
+}
+
+// Try: user.city = 'London';  console.log(user.city);`,
         },
       ],
       takeaways: [
@@ -2036,6 +2324,45 @@ button.addEventListener('{{eventName}}', () => {
           title: 'This site sandboxes scripts',
           content:
             'The live previews in this course run with JavaScript disabled for safety. To try DOM code for real, paste it into the Console on any page — or build a tiny `index.html` with a `<script src="app.js" defer></script>` at the end of the body.',
+        },
+        {
+          type: 'text',
+          content:
+            '**A word on real pages.** In the playground above, everything is wired for you. In a real project the same three pieces live in separate files: an `index.html` with the markup, a `styles.css` linked in the head, and an `app.js` loaded with `defer` at the end of the body — the exact trio from the HTML track\u2019s full-page lesson. Keep the three roles in your head (structure, style, behavior) and the playground maps one-to-one onto real projects.',
+        },
+        {
+          type: 'playground',
+          title: 'Build an interactive counter',
+          instructions:
+            'This playground has all three languages, each on its own tab. Switch to the Page tab, click the button, and watch the counter. Then edit the JS, CSS, or HTML and see it live.',
+          html: `<h1 id="title">Click the button</h1>
+<button id="plus">Click me</button>
+<p id="counter">0 clicks</p>`,
+          css: `body {
+  font-family: sans-serif;
+  padding: 24px;
+}
+
+button {
+  padding: 8px 16px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#counter {
+  color: #0f766e;
+  font-weight: bold;
+}`,
+          js: `const button = document.querySelector('#plus');
+const counter = document.querySelector('#counter');
+
+let clicks = 0;
+
+button.addEventListener('click', () => {
+  clicks = clicks + 1;
+  counter.textContent = clicks + ' clicks';
+  console.log('clicked!', clicks);
+});`,
         },
       ],
       takeaways: [

@@ -3,6 +3,7 @@ import { Editor, loader } from '@monaco-editor/react'
 import * as monaco from 'monaco-editor/editor/editor.api.js'
 import 'monaco-editor/languages/definitions/html/register.js'
 import 'monaco-editor/languages/definitions/css/register.js'
+import 'monaco-editor/languages/definitions/javascript/register.js'
 import type { editor } from 'monaco-editor'
 
 loader.config({ monaco })
@@ -53,15 +54,17 @@ export function MonacoCodeEditor({
   value,
   onChange,
   height = '220px',
+  language = 'html',
 }: {
   value: string
   onChange: (value: string) => void
   height?: string
+  language?: 'html' | 'css' | 'javascript'
 }) {
   return (
     <Editor
       height={height}
-      language="html"
+      language={language}
       value={value}
       onChange={(next) => onChange(next ?? '')}
       theme="codelearn-dark"

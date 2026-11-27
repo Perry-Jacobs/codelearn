@@ -233,5 +233,9 @@ Build with `npm run build`; the output is in `dist/`.
 
 Version 1 is intentionally focused on reading and recall. Monaco code challenges validate
 tag balance and required markup in the browser, then render the result in a sandboxed live
-preview with scripts disabled. The site does not execute user scripts. It also does not include user accounts, server-side
-progress sync, or full-text search. The content model is ready for those additions.
+preview with scripts disabled. **One exception:** the JavaScript track's playground
+sections execute user code so learners can see it run — inside an iframe with
+`sandbox="allow-scripts"`, an opaque origin that cannot touch the parent site, its
+storage, or cookies, with console output forwarded through `postMessage`. Every other
+preview on the site runs with scripts off. The site does not include user accounts,
+server-side progress sync, or full-text server search. The content model is ready for those additions.

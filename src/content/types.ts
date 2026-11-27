@@ -48,6 +48,18 @@ export type CodeChallengeSection = {
   checks: CodeChallengeCheck[]
 }
 
+export type PlaygroundSection = {
+  type: 'playground'
+  title: string
+  instructions: string
+  /** Starter markup rendered inside the preview. */
+  html: string
+  /** Starter styles applied inside the preview. */
+  css: string
+  /** Starter script — the only code on the site that actually runs. */
+  js: string
+}
+
 export type Section =
   | { type: 'text'; content: string }
   | {
@@ -76,6 +88,7 @@ export type Section =
     }
   | PracticeSection
   | CodeChallengeSection
+  | PlaygroundSection
 
 export interface ChoiceQuizQuestion {
   id: string
