@@ -1,19 +1,20 @@
 # CodeLearn
 
-A small, fast learning site for the web. Two available tracks, 38 lessons, and 648 quiz
-questions — with progress saved locally in the browser. HTML has a full 16-lesson beginner
-path and CSS has a 22-lesson beginner path; JavaScript is next on the roadmap.
+A small, fast learning site for the web. Three available tracks, 48 lessons, and 773 quiz
+questions — with progress saved locally in the browser. HTML has a 16-lesson beginner
+path, CSS has a 22-lesson beginner path, and JavaScript has a 10-lesson beginner path
+that ends at the DOM and events.
 
-**Available tracks:** HTML · CSS  
-**Coming soon:** JavaScript
+**Available tracks:** HTML · CSS · JavaScript  
+**Coming soon:** UI frameworks (React — or a framework-agnostic track; design in progress)
 
 ## Features
 
-- Two available beginner tracks: a 16-lesson HTML path and a 22-lesson CSS path
-- A JavaScript beginner card marked as coming soon
+- Three available beginner tracks: a 16-lesson HTML path, a 22-lesson CSS path, and a 10-lesson JavaScript path (values → variables → logic → functions → arrays → loops → objects → the DOM and events)
+- A UI-frameworks card (React or framework-agnostic — design in progress) marked as coming soon
 - Single-focus HTML lessons for text, lists, links, images, forms, and tables instead of overloaded combined lessons, with deeper beginner breakdowns in Forms, Tables, Lists, Images, Head, and Accessibility
 - A CSS path that grows from selectors and the box model through Flexbox, Grid, positioning, animation, custom properties, and accessibility, with five focused building-block chapters per lesson
-- Interactive fill-in-the-blank practice inside HTML and CSS chapters, with inline inputs that grow as you type, hints, and instant checking
+- Interactive fill-in-the-blank practice inside HTML, CSS, and JavaScript chapters, with inline inputs that grow as you type, hints, and instant checking
 - **Editable Monaco code examples** in every HTML building block and full example: change the markup in place, watch the sandboxed preview update after a short debounce, and reset to the original code at any time
 - Monaco-powered full-snippet **code challenges** in every HTML and CSS lesson, lazy-loaded with HTML and CSS syntax highlighting, a sandboxed live preview, starter comments, hints, and checklist validation that includes tag-balance checks
 - Editors ship syntax highlighting only: hover/completion language services and their language workers are not bundled, keeping the editor payload about 38% smaller
@@ -24,7 +25,7 @@ path and CSS has a 22-lesson beginner path; JavaScript is next on the roadmap.
 - **Deep-linkable chapters**: the active lesson chapter is mirrored into the URL (`?chapter=quiz`), so any chapter can be bookmarked or shared; the URL wins over the last-viewed chapter and invalid values fall back gracefully
 - Reopens at the last chapter viewed; per-lesson chapter progress is saved in `localStorage`, with animated completion checks and a celebratory toast when a lesson is passed
 - Editable, syntax-highlighted code samples with comments, a one-click copy button, and a toggleable slide-in sandboxed live preview for HTML lesson examples and building-block snippets
-- HTML and CSS use a one-question-at-a-time carousel, drawing 5–6 random questions from a 12–24-question bank each attempt
+- Every available track uses a one-question-at-time carousel, drawing 5–6 random questions from a 12–24-question bank each attempt
 - Each attempt mixes short-answer practical questions with multiple-choice questions where practical questions exist; **Try again** selects a fresh mix
 - Results include a score/progress card and a gift-box “Ka-boom!” celebration
 - A 60% score completes the lesson
@@ -122,7 +123,8 @@ src/
   content/
     types.ts         Language, Lesson, Section, and QuizQuestion types
     index.ts         Track aggregation and lookup helpers
-    languages/       Course content: html.ts, css.ts, javascript.ts, plus HTML quiz,
+    languages/       Course content: html.ts, css.ts, javascript.ts,
+                     ui-framework.ts (coming soon), plus HTML quiz,
                      practice, and challenge data
   context/
     ProgressContext.tsx   localStorage-backed completion + best scores
@@ -149,8 +151,8 @@ src/
 
 Each available track is a plain TypeScript object. To add an HTML lesson, append to the
 `lessons` array in `src/content/languages/html.ts`. CSS lessons live in
-`src/content/languages/css.ts`, and the coming-soon JavaScript card is defined in
-`src/content/languages/javascript.ts`:
+`src/content/languages/css.ts`, JavaScript lessons in `src/content/languages/javascript.ts`,
+and the coming-soon UI-frameworks card in `src/content/languages/ui-framework.ts`:
 
 ```ts
 {

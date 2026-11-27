@@ -11,6 +11,7 @@ import { cssPractice } from './languages/css-practice'
 import { cssCodeChallenges } from './languages/css-code-challenges'
 import { cssQuizBank } from './languages/css-quiz-bank'
 import { javascript } from './languages/javascript'
+import { uiFramework } from './languages/ui-framework'
 
 type PracticeMap = Record<string, { afterConcept: number; section: Section }>
 type ChallengeMap = Record<string, Section[]>
@@ -119,7 +120,7 @@ const cssWithExtras: Language = {
   })),
 }
 
-export const languages: Language[] = [htmlWithExtraQuiz, cssWithExtras, javascript]
+export const languages: Language[] = [htmlWithExtraQuiz, cssWithExtras, javascript, uiFramework]
 
 export function getLanguage(id: string | undefined): Language | undefined {
   return languages.find((language) => language.id === id)

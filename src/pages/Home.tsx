@@ -51,8 +51,8 @@ export function Home() {
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-7 text-zinc-400 sm:text-lg">
-              Build a strong foundation with HTML and CSS. Read the concept, study the
-              code, pass the quiz, and grow from one tag to a full page.
+              Build a strong foundation with HTML, CSS, and JavaScript. Read the concept,
+              study the code, pass the quiz, and grow from one tag to a full page.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -220,7 +220,7 @@ export function Home() {
               {availableLanguages.length} available{' '}
               {plural(availableLanguages.length, 'track', 'tracks').toLowerCase()} with{' '}
               {totalLessons} beginner lessons, runnable examples, and a short quiz after
-              every lesson. JavaScript is next on the roadmap.
+              every lesson. UI frameworks are next on the roadmap.
             </p>
           </div>
 

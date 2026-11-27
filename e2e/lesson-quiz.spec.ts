@@ -110,6 +110,24 @@ test.describe.serial(() => {
     await expect(editor.locator('span[class*=mtk]').first()).toBeVisible()
   })
 
+  test('javascript track serves a full beginner course', async ({ page }) => {
+    const js = languages.find((entry) => entry.id === 'javascript')!
+
+    // The course page lists every lesson and its stats.
+    await page.goto('/languages/javascript')
+    await expect(page.getByRole('heading', { level: 1, name: 'JavaScript' })).toBeVisible()
+    await expect(page.getByText('10 lessons').first()).toBeVisible()
+    await expect(page.locator('ol li', { hasText: js.lessons[0]!.title })).toBeVisible()
+
+    // The quiz carousel works with the random-mix draw like the other tracks.
+    await page.goto(`/languages/javascript/lessons/${js.lessons[0]!.id}?chapter=quiz`)
+    await expect(page.getByRole('heading', { name: 'Knowledge check' })).toBeVisible()
+    await expect(page.locator('fieldset').first()).toBeVisible()
+    await expect(
+      page.getByText(/random questions from a \d+-question bank/),
+    ).toBeVisible()
+  })
+
   test('navbar search finds lessons and opens the first result', async ({ page }) => {
     await page.goto('/')
 

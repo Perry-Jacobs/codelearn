@@ -414,7 +414,7 @@ export function LessonTabs({
           lessonKey={lessonKey}
           questions={lesson.quiz}
           accent={language.accent}
-          carousel={language.id === 'html' || language.id === 'css'}
+          carousel={language.id !== 'ui-framework'}
           onPass={() => setCelebrate(true)}
         />
 
