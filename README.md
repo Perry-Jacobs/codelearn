@@ -50,6 +50,7 @@ Open <http://localhost:5173>.
 | `npm run preview` | Serve the production build locally |
 | `npm run typecheck` | Run TypeScript only |
 | `npm run lint` | Run oxlint |
+| `npm run audit` | Check lesson-content consistency (quiz answer indexes, practice blanks, challenge data, duplicate ids) |
 | `npm run deploy` | Build and upload to Cloudflare Pages |
 
 ## Deploy to Cloudflare Pages
