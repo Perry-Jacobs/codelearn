@@ -40,11 +40,12 @@ test.describe.serial(() => {
       if (plan!.typeText !== undefined) {
         await page.getByLabel('Your answer').fill(plan!.typeText)
       } else {
+        // The quiz shuffles options per attempt, so select by the authored
+        // answer text instead of assuming a fixed option index. The radio is
+        // visually hidden but its accessible name is the option text.
         await page
-          .locator('label')
-          .filter({ has: page.locator(`input[type="radio"][value="${plan!.optionIndex}"]`) })
-          .first()
-          .click()
+          .getByRole('radio', { name: plan!.optionText!, exact: true })
+          .check({ force: true })
       }
 
       const nextButton = page.getByRole('button', { name: 'Next question' })

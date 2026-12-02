@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const BASE_TITLE = 'CodeLearn — Learn HTML one tag at a time'
+const BASE_TITLE = 'CodeLearn — Learn web development one step at a time'
 
 export function useDocumentTitle(title?: string) {
   useEffect(() => {

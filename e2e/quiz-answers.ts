@@ -4,8 +4,8 @@ export interface QuizAnswerPlan {
   question: QuizQuestion
   /** Text to fill for input questions. */
   typeText?: string
-  /** Option index to select for choice questions. */
-  optionIndex?: number
+  /** Correct option text to select for choice questions. */
+  optionText?: string
 }
 
 /**
@@ -30,7 +30,8 @@ export function buildQuizAnswerPlans(questions: QuizQuestion[]): QuizAnswerPlan[
   return questions.map((question) => ({
     question,
     typeText: question.type === 'input' ? question.acceptedAnswers[0] : undefined,
-    optionIndex: question.type === 'input' ? undefined : question.answer,
+    optionText:
+      question.type === 'input' ? undefined : question.options[question.answer],
   }))
 }
 

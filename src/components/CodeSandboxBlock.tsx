@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import type { PlaygroundSection } from '../content/types'
 import {
   composeSandboxDocument,
@@ -39,7 +39,9 @@ export function CodeSandboxBlock({
   const [html, setHtml] = useState(section.html)
   const [css, setCss] = useState(section.css)
   const [js, setJs] = useState(section.js)
-  const [editorTab, setEditorTab] = useState<EditorTab>('js')
+  const [editorTab, setEditorTab] = useState<EditorTab>(() =>
+    section.js.trim() ? 'js' : section.html.trim() ? 'html' : 'css',
+  )
   // Lessons without visible HTML (console-focused ones) start on the Console
   // tab, since an empty white Page tab teaches nothing.
   const [previewTab, setPreviewTab] = useState<PreviewTab>(() =>
@@ -50,7 +52,8 @@ export function CodeSandboxBlock({
   const [unreadErrors, setUnreadErrors] = useState(0)
   const [edited, setEdited] = useState(false)
   const iframeRef = useRef<HTMLIFrameElement>(null)
-  const headingId = `playground-${section.title.replace(/\s+/g, '-').toLowerCase()}`
+  const previewDocRef = useRef(previewDoc)
+  const headingId = useId()
 
   // The user code only loads while its chapter is active. Recompose only when
   // the content actually changed, so mounting a chapter never reloads an
@@ -59,12 +62,14 @@ export function CodeSandboxBlock({
     if (!active) return
 
     const timeout = window.setTimeout(() => {
-      setPreviewDoc((current) => {
-        const next = composeSandboxDocument({ ...section, html, css, js })
-        if (next === current) return current
-        setLogs([])
-        return next
-      })
+      const next = composeSandboxDocument({ ...section, html, css, js })
+      if (next === previewDocRef.current) return
+      previewDocRef.current = next
+      setPreviewDoc(next)
+      // A reload starts a fresh console; clearing outside the updater keeps the
+      // updater pure (StrictMode invokes updaters twice in development).
+      setLogs([])
+      setUnreadErrors(0)
     }, PREVIEW_DELAY)
 
     return () => window.clearTimeout(timeout)
@@ -79,7 +84,7 @@ export function CodeSandboxBlock({
         level: event.data.level,
         text: String(event.data.text),
       }
-      setLogs((current) => [...current.slice(-99), message])
+      setLogs((current) => [...current.slice(-199), message])
       if (message.level === 'error' && previewTab !== 'console') {
         setUnreadErrors((count) => count + 1)
       }
@@ -102,6 +107,10 @@ export function CodeSandboxBlock({
     setJs(section.js)
     setEdited(false)
     setLogs([])
+    setUnreadErrors(0)
+    const next = composeSandboxDocument(section)
+    previewDocRef.current = next
+    setPreviewDoc(next)
   }
 
   const editorCode = editorTab === 'html' ? html : editorTab === 'css' ? css : js
@@ -237,14 +246,20 @@ export function CodeSandboxBlock({
           <div
             className={cn('h-[283px]', previewTab === 'page' ? 'block' : 'hidden')}
           >
-            <iframe
-              ref={iframeRef}
-              title={`${section.title} preview`}
-              srcDoc={previewDoc}
-              sandbox="allow-scripts"
-              referrerPolicy="no-referrer"
-              className="h-full w-full border-0 bg-white"
-            />
+            {active ? (
+              <iframe
+                ref={iframeRef}
+                title={`${section.title} preview`}
+                srcDoc={previewDoc}
+                sandbox="allow-scripts"
+                referrerPolicy="no-referrer"
+                className="h-full w-full border-0 bg-white"
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center bg-zinc-950 text-xs text-zinc-500">
+                Open this chapter to run the preview.
+              </div>
+            )}
           </div>
 
           <div

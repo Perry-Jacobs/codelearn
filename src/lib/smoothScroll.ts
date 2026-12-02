@@ -1,4 +1,5 @@
 let activeFrame: number | null = null
+let activeCleanup: (() => void) | null = null
 
 function easeInOutCubic(progress: number) {
   return progress < 0.5
@@ -6,11 +7,17 @@ function easeInOutCubic(progress: number) {
     : 1 - Math.pow(-2 * progress + 2, 3) / 2
 }
 
+function clearListeners() {
+  activeCleanup?.()
+  activeCleanup = null
+}
+
 export function cancelSmoothScroll() {
   if (activeFrame !== null) {
     window.cancelAnimationFrame(activeFrame)
     activeFrame = null
   }
+  clearListeners()
 }
 
 /**
@@ -19,7 +26,7 @@ export function cancelSmoothScroll() {
  * The animation is driven manually so it also works in browsers (and embedded
  * webviews) that ignore native `behavior: 'smooth'`. The element's
  * `scroll-margin-top` is respected, which keeps the sticky navbar clear of the
- * target.
+ * target. User wheel/touch input cancels the animation rather than fighting it.
  */
 export function smoothScrollTo(element: HTMLElement | null) {
   if (!element) return
@@ -42,6 +49,14 @@ export function smoothScrollTo(element: HTMLElement | null) {
   const duration = Math.min(700, Math.max(280, Math.abs(distance) * 0.45))
   const startTime = window.performance.now()
 
+  const cancelOnInput = () => cancelSmoothScroll()
+  window.addEventListener('wheel', cancelOnInput, { passive: true })
+  window.addEventListener('touchstart', cancelOnInput, { passive: true })
+  activeCleanup = () => {
+    window.removeEventListener('wheel', cancelOnInput)
+    window.removeEventListener('touchstart', cancelOnInput)
+  }
+
   const step = (now: number) => {
     const progress = Math.min(1, (now - startTime) / duration)
     window.scrollTo({
@@ -54,6 +69,7 @@ export function smoothScrollTo(element: HTMLElement | null) {
       activeFrame = window.requestAnimationFrame(step)
     } else {
       activeFrame = null
+      clearListeners()
     }
   }
 

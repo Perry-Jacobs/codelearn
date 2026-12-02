@@ -1,6 +1,6 @@
 # CodeLearn
 
-A small, fast learning site for the web. Three available tracks, 48 lessons, and 773 quiz
+A small, fast learning site for the web. Three available tracks, 48 lessons, and 762 quiz
 questions — with progress saved locally in the browser. HTML has a 16-lesson beginner
 path, CSS has a 22-lesson beginner path, and JavaScript has a 10-lesson beginner path
 that ends at the DOM and events.
@@ -15,6 +15,7 @@ that ends at the DOM and events.
 - Single-focus HTML lessons for text, lists, links, images, forms, and tables instead of overloaded combined lessons, with deeper beginner breakdowns in Forms, Tables, Lists, Images, Head, and Accessibility
 - A CSS path that grows from selectors and the box model through Flexbox, Grid, positioning, animation, custom properties, and accessibility, with five focused building-block chapters per lesson
 - Interactive fill-in-the-blank practice inside HTML, CSS, and JavaScript chapters, with inline inputs that grow as you type, hints, and instant checking
+- Live search with cross-field matching, stop-word filtering, and snippets, plus shuffled quiz options on every attempt
 - **Editable Monaco code examples** in every HTML building block and full example: change the markup in place, watch the sandboxed preview update after a short debounce, and reset to the original code at any time
 - Monaco-powered full-snippet **code challenges** in every HTML and CSS lesson, lazy-loaded with HTML and CSS syntax highlighting, a sandboxed live preview, starter comments, hints, and checklist validation that includes tag-balance checks
 - Editors ship syntax highlighting only: hover/completion language services and their language workers are not bundled, keeping the editor payload about 38% smaller

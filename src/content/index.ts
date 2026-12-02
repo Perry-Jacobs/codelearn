@@ -1,4 +1,4 @@
-import type { Language, Section } from './types'
+import type { Language, QuizQuestion, Section } from './types'
 import { html } from './languages/html'
 import { htmlQuizExtras } from './languages/html-quiz-extras'
 import { htmlQuizBank } from './languages/html-quiz-bank'
@@ -60,6 +60,10 @@ function withPracticeSection(
     }
   }
 
+  // Do not silently lose an exercise when a lesson shrinks below the authored
+  // insertion point; append it so the audit can still see the mismatch.
+  if (conceptCount < practice.afterConcept) result.push(practice.section)
+
   return result
 }
 
@@ -85,6 +89,33 @@ function withCodeChallenges(
   ]
 }
 
+function normalizedQuestion(question: { question: string }): string {
+  return question.question.trim().toLowerCase().replace(/\s+/g, ' ')
+}
+
+/**
+ * Combine quiz sources without showing the same prompt twice. Several authored
+ * banks overlap; deduping at assembly keeps attempts varied and honest.
+ */
+function withUniqueQuiz(
+  base: QuizQuestion[],
+  ...extras: QuizQuestion[][]
+): QuizQuestion[] {
+  const seen = new Set(base.map(normalizedQuestion))
+  const result = [...base]
+
+  for (const group of extras) {
+    for (const question of group) {
+      const key = normalizedQuestion(question)
+      if (seen.has(key)) continue
+      seen.add(key)
+      result.push(question)
+    }
+  }
+
+  return result
+}
+
 const htmlWithExtraQuiz: Language = {
   ...html,
   lessons: html.lessons.map((lesson) => ({
@@ -94,12 +125,12 @@ const htmlWithExtraQuiz: Language = {
       lesson.id,
       htmlCodeChallenges,
     ),
-    quiz: [
-      ...lesson.quiz,
-      ...(htmlQuizExtras[lesson.id] ?? []),
-      ...(htmlQuizBank[lesson.id] ?? []),
-      ...(htmlQuizPractical[lesson.id] ?? []),
-    ],
+    quiz: withUniqueQuiz(
+      lesson.quiz,
+      htmlQuizExtras[lesson.id] ?? [],
+      htmlQuizBank[lesson.id] ?? [],
+      htmlQuizPractical[lesson.id] ?? [],
+    ),
   })),
 }
 
@@ -108,15 +139,15 @@ const cssWithExtras: Language = {
   lessons: css.lessons.map((lesson) => ({
     ...lesson,
     sections: withCodeChallenges(
-      withPracticeSection(
-        withExtraConcepts(lesson.sections, lesson.id, cssExtraConcepts),
+      withExtraConcepts(
+        withPracticeSection(lesson.sections, lesson.id, cssPractice),
         lesson.id,
-        cssPractice,
+        cssExtraConcepts,
       ),
       lesson.id,
       cssCodeChallenges,
     ),
-    quiz: [...lesson.quiz, ...(cssQuizBank[lesson.id] ?? [])],
+    quiz: withUniqueQuiz(lesson.quiz, cssQuizBank[lesson.id] ?? []),
   })),
 }
 

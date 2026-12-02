@@ -71,25 +71,25 @@ export function Home() {
             </div>
 
             <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-white/[0.07] pt-6">
-              <div>
-                <dd className="font-mono text-2xl font-semibold text-zinc-100">
-                  {availableLanguages.length}
-                </dd>
-                <dt className="mt-1 text-xs text-zinc-500">
+              <div className="flex flex-col">
+                <dt className="order-2 mt-1 text-xs text-zinc-500">
                   {plural(availableLanguages.length, 'Track')}
                 </dt>
+                <dd className="order-1 font-mono text-2xl font-semibold text-zinc-100">
+                  {availableLanguages.length}
+                </dd>
               </div>
-              <div>
-                <dd className="font-mono text-2xl font-semibold text-zinc-100">
+              <div className="flex flex-col">
+                <dt className="order-2 mt-1 text-xs text-zinc-500">Lessons</dt>
+                <dd className="order-1 font-mono text-2xl font-semibold text-zinc-100">
                   {totalLessons}
                 </dd>
-                <dt className="mt-1 text-xs text-zinc-500">Lessons</dt>
               </div>
-              <div>
-                <dd className="font-mono text-2xl font-semibold text-zinc-100">
+              <div className="flex flex-col">
+                <dt className="order-2 mt-1 text-xs text-zinc-500">Quiz questions</dt>
+                <dd className="order-1 font-mono text-2xl font-semibold text-zinc-100">
                   {totalQuizQuestions}
                 </dd>
-                <dt className="mt-1 text-xs text-zinc-500">Quiz questions</dt>
               </div>
             </dl>
           </div>

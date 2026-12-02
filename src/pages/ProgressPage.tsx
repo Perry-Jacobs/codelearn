@@ -76,8 +76,14 @@ export function ProgressPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             {[
               { label: 'Lessons complete', value: `${overall.completed}` },
-              { label: 'Course started', value: started > 0 ? 'Yes' : 'No' },
-              { label: 'Course finished', value: finished > 0 ? 'Yes' : 'No' },
+              {
+                label: 'Courses with a lesson complete',
+                value: `${started} / ${availableLanguages.length}`,
+              },
+              {
+                label: 'Courses finished',
+                value: `${finished} / ${availableLanguages.length}`,
+              },
             ].map((stat) => (
               <div
                 key={stat.label}
@@ -94,12 +100,12 @@ export function ProgressPage() {
           </div>
         </div>
 
-        {completed.size === 0 && (
+        {!hasProgress && (
           <div className="mt-6 rounded-2xl border border-sky-400/20 bg-sky-400/[0.05] p-5">
             <p className="text-sm font-semibold text-sky-200">Nothing here yet.</p>
             <p className="mt-1 text-sm leading-6 text-zinc-400">
-              Pick any lesson, read it, and pass the quiz. This page will start
-              filling in immediately.{' '}
+              Pick any lesson, read it, and pass the quiz. Quiz attempts are saved with
+              each lesson, even before you pass.{' '}
               <Link
                 to="/languages/html"
                 className="font-medium text-sky-300 underline-offset-4 hover:underline"

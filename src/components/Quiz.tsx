@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { QuizQuestion } from '../content/types'
 import { PASS_PERCENT, useProgress } from '../context/progress'
@@ -28,6 +28,39 @@ const GIFT_CONFETTI = Array.from({ length: 18 }, (_, index) => {
 })
 
 type QuizAnswer = number | string | null
+
+function shuffle<T>(items: T[]): T[] {
+  const copy = [...items]
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(Math.random() * (index + 1))
+    ;[copy[index], copy[swap]] = [copy[swap]!, copy[index]!]
+  }
+  return copy
+}
+
+/**
+ * Shuffle multiple-choice options so the correct answer is not always in the
+ * same slot. Authored banks currently put the answer first; shuffling at
+ * attempt time fixes the drill without rewriting hundreds of questions.
+ */
+function prepareQuestions(questions: QuizQuestion[]): QuizQuestion[] {
+  return questions.map((question) => {
+    if (isInputQuestion(question)) return question
+    if (question.answer < 0 || question.answer >= question.options.length) return question
+
+    const options = question.options.map((text, index) => ({
+      text,
+      correct: index === question.answer,
+    }))
+    const shuffled = shuffle(options)
+
+    return {
+      ...question,
+      options: shuffled.map((option) => option.text),
+      answer: shuffled.findIndex((option) => option.correct),
+    }
+  })
+}
 
 function isAnswerFilled(question: QuizQuestion, answer: QuizAnswer): boolean {
   if (answer === null) return false
@@ -97,7 +130,7 @@ function answerText(question: QuizQuestion, answer: QuizAnswer): string {
 
 function correctAnswerText(question: QuizQuestion): string {
   if (isInputQuestion(question)) {
-    return question.acceptedAnswers[0] ?? 'See explanation'
+    return question.acceptedAnswers.join(' or ') || 'See explanation'
   }
   return question.options[question.answer] ?? 'See explanation'
 }
@@ -218,6 +251,7 @@ function QuizResult({
   accent,
   best,
   onRetry,
+  focusId,
 }: {
   passed: boolean
   score: number
@@ -226,13 +260,16 @@ function QuizResult({
   accent: string
   best: number
   onRetry: () => void
+  focusId: string
 }) {
   return (
     <div
+      id={focusId}
+      tabIndex={-1}
       role="status"
       aria-live="polite"
       className={cn(
-        'quiz-result-pop relative mt-6 overflow-hidden rounded-2xl border p-5 sm:p-6',
+        'quiz-result-pop relative mt-6 scroll-mt-24 overflow-hidden rounded-2xl border p-5 sm:p-6 focus:outline-none',
         passed ? 'border-emerald-400/30' : 'border-amber-400/30',
       )}
       style={{
@@ -309,8 +346,12 @@ export function Quiz({
   carousel = false,
 }: QuizProps) {
   const { recordQuiz, bestScore, isComplete } = useProgress()
+  const headingId = useId()
+  const resultId = useId()
+  const questionRef = useRef<HTMLFieldSetElement>(null)
+  const advancedOnce = useRef(false)
   const [activeQuestions, setActiveQuestions] = useState<QuizQuestion[]>(() =>
-    carousel ? pickQuizQuestions(questions) : questions,
+    prepareQuestions(carousel ? pickQuizQuestions(questions) : questions),
   )
   const [answers, setAnswers] = useState<QuizAnswer[]>(() =>
     activeQuestions.map(() => null),
@@ -318,15 +359,17 @@ export function Quiz({
   const [submitted, setSubmitted] = useState(false)
   const [currentIndex, setCurrentIndex] = useState(0)
 
-  const displayedQuestions = carousel ? activeQuestions : questions
+  const displayedQuestions = activeQuestions
   const safeIndex =
     displayedQuestions.length === 0
       ? 0
       : Math.min(currentIndex, displayedQuestions.length - 1)
   const currentQuestion = displayedQuestions[safeIndex]
-  const allAnswered = displayedQuestions.every((question, index) =>
-    isAnswerFilled(question, answers[index]),
-  )
+  const allAnswered =
+    displayedQuestions.length > 0 &&
+    displayedQuestions.every((question, index) =>
+      isAnswerFilled(question, answers[index]),
+    )
   const answeredCount = displayedQuestions.filter((question, index) =>
     isAnswerFilled(question, answers[index]),
   ).length
@@ -343,6 +386,18 @@ export function Quiz({
   const best = bestScore(lessonKey)
   const alreadyComplete = isComplete(lessonKey)
   const isLast = safeIndex === displayedQuestions.length - 1
+
+  useEffect(() => {
+    if (!advancedOnce.current) {
+      advancedOnce.current = true
+      return
+    }
+    if (!submitted) questionRef.current?.focus({ preventScroll: true })
+  }, [safeIndex, submitted])
+
+  useEffect(() => {
+    if (submitted) document.getElementById(resultId)?.focus({ preventScroll: true })
+  }, [submitted, resultId])
 
   function choose(questionIndex: number, optionIndex: number) {
     if (submitted) return
@@ -366,7 +421,9 @@ export function Quiz({
   }
 
   function handleRetry() {
-    const nextQuestions = carousel ? pickQuizQuestions(questions) : questions
+    const nextQuestions = prepareQuestions(
+      carousel ? pickQuizQuestions(questions) : questions,
+    )
     setActiveQuestions(nextQuestions)
     setAnswers(nextQuestions.map(() => null))
     setSubmitted(false)
@@ -392,7 +449,9 @@ export function Quiz({
     return (
       <fieldset
         key={question.id}
-        className="rounded-xl border border-white/[0.07] bg-zinc-950/40 p-4 sm:p-5"
+        ref={questionIndex === safeIndex ? questionRef : undefined}
+        tabIndex={questionIndex === safeIndex ? -1 : undefined}
+        className="scroll-mt-24 rounded-xl border border-white/[0.07] bg-zinc-950/40 p-4 focus:outline-none sm:p-5"
       >
         <legend className="px-1 text-sm font-medium leading-6 text-zinc-100">
           <span className="mr-1.5 font-mono text-xs text-zinc-500">
@@ -504,7 +563,7 @@ export function Quiz({
               <p className="mb-1 text-zinc-500">
                 Accepted answer:{' '}
                 <span className="font-mono text-zinc-300">
-                  {question.acceptedAnswers[0]}
+                  {question.acceptedAnswers.join(' or ')}
                 </span>
               </p>
             )}
@@ -525,7 +584,7 @@ export function Quiz({
       <div>
         <div className="h-1 w-12 rounded-full" style={{ backgroundColor: accent }} />
         <h2
-          id="quiz-heading"
+          id={headingId}
           className="mt-4 text-xl font-semibold tracking-tight text-zinc-50"
         >
           Knowledge check
@@ -552,11 +611,26 @@ export function Quiz({
     </div>
   )
 
+  if (displayedQuestions.length === 0) {
+    return (
+      <section
+        className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-7"
+        aria-labelledby={headingId}
+      >
+        {header}
+        <p className="mt-5 rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-400">
+          This lesson does not have any quiz questions yet. You can keep reading and
+          come back later.
+        </p>
+      </section>
+    )
+  }
+
   if (carousel) {
     return (
       <section
         className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-7"
-        aria-labelledby="quiz-heading"
+        aria-labelledby={headingId}
       >
         {header}
 
@@ -569,6 +643,7 @@ export function Quiz({
             accent={accent}
             best={best}
             onRetry={handleRetry}
+            focusId={resultId}
           />
         )}
 
@@ -693,7 +768,7 @@ export function Quiz({
   return (
     <section
       className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-7"
-      aria-labelledby="quiz-heading"
+      aria-labelledby={headingId}
     >
       {header}
 
@@ -705,10 +780,12 @@ export function Quiz({
 
       {submitted && (
         <div
+          id={resultId}
+          tabIndex={-1}
           role="status"
           aria-live="polite"
           className={cn(
-            'mt-5 rounded-xl border p-4',
+            'mt-5 scroll-mt-24 rounded-xl border p-4 focus:outline-none',
             passed
               ? 'border-emerald-400/30 bg-emerald-400/[0.07]'
               : 'border-amber-400/30 bg-amber-400/[0.07]',

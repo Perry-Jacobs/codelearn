@@ -15,6 +15,11 @@ describe('withRootBase', () => {
     expect(baseIndex).toBeLessThan(result.indexOf('<title>'))
   })
 
+  it('does not mistake <header> for <head>', () => {
+    const code = '<header>Site</header><p>x</p>'
+    expect(withRootBase(code)).toBe('<base href="/" />\n' + code)
+  })
+
   it('prepends a base tag to fragments without one', () => {
     expect(withRootBase('<p>Hello</p>')).toBe('<base href="/" />\n<p>Hello</p>')
   })

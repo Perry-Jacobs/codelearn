@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { cn } from '../lib/utils'
 
 const linkBase =
@@ -7,7 +7,6 @@ const linkBase =
 
 export function Navbar() {
   const navigate = useNavigate()
-  const location = useLocation()
   const [query, setQuery] = useState('')
 
   function submitSearch(event: React.FormEvent) {
@@ -25,13 +24,17 @@ export function Navbar() {
     if (!trimmed) return
 
     const timeout = window.setTimeout(() => {
+      const current = window.location.pathname + window.location.search
       const target = `/search?q=${encodeURIComponent(trimmed)}`
-      if (location.pathname + location.search === target) return
-      navigate(target, { replace: location.pathname === '/search' })
+      if (current === target) return
+      navigate(target, { replace: window.location.pathname === '/search' })
     }, 250)
 
     return () => window.clearTimeout(timeout)
-  }, [query, location.pathname, location.search, navigate])
+    // Deliberately depend only on the typed query. Depending on the location
+    // made the navbar re-navigate after the results page (or a link away from
+    // it) changed the URL, reverting the search page's own query.
+  }, [query, navigate])
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-zinc-950/80 backdrop-blur-xl">
@@ -46,6 +49,17 @@ export function Navbar() {
         </Link>
 
         <div className="flex items-center gap-2">
+          <Link
+            to="/search"
+            aria-label="Open search page"
+            title="Open search page"
+            className="rounded-lg border border-white/10 p-2 text-zinc-400 transition hover:border-white/20 hover:text-zinc-100 sm:hidden"
+          >
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-4 w-4">
+              <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.4" />
+              <path d="m10.5 10.5 3 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+          </Link>
           <form onSubmit={submitSearch} role="search" className="hidden sm:block">
             <input
               type="search"

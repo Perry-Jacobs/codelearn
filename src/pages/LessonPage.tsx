@@ -66,11 +66,7 @@ export function LessonPage() {
   const language = getLanguage(languageId)
   const lesson = language ? getLesson(language, lessonId) : undefined
   useDocumentTitle(
-    language && lesson
-      ? `${lesson.title} · ${language.name}`
-      : language
-        ? `${language.name} course`
-        : undefined,
+    language && lesson ? `${lesson.title} · ${language.name}` : 'Page not found',
   )
   const { completed, isComplete, bestScore } = useProgress()
   const courseRail = useCollapsibleRail()
@@ -139,9 +135,7 @@ export function LessonPage() {
             className={cn(
               'sticky top-24 flex max-h-[calc(100vh-10rem)] flex-col overflow-hidden rounded-2xl border border-white/10 transition-all duration-200',
               courseRail.collapsed
-                ? courseRail.expanded
-                  ? 'z-30 w-[240px] bg-zinc-950 p-4 shadow-2xl'
-                  : 'w-14 bg-white/[0.02] p-2'
+                ? 'w-14 bg-white/[0.02] p-2'
                 : 'w-full bg-white/[0.02] p-4',
             )}
           >
@@ -159,19 +153,9 @@ export function LessonPage() {
                   </Link>
                   <button
                     type="button"
-                    onClick={
-                      courseRail.collapsed ? courseRail.expand : courseRail.collapse
-                    }
-                    aria-label={
-                      courseRail.collapsed
-                        ? 'Keep course sidebar open'
-                        : 'Collapse course sidebar'
-                    }
-                    title={
-                      courseRail.collapsed
-                        ? 'Keep course sidebar open'
-                        : 'Collapse course sidebar'
-                    }
+                    onClick={courseRail.collapse}
+                    aria-label="Collapse course sidebar"
+                    title="Collapse course sidebar"
                     className="shrink-0 rounded-md border border-white/10 p-1.5 text-zinc-500 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-zinc-200"
                   >
                     <svg
@@ -181,7 +165,7 @@ export function LessonPage() {
                       className="h-3 w-3"
                     >
                       <path
-                        d={courseRail.collapsed ? 'm6 3 5 5-5 5' : 'M10 3 5 8l5 5'}
+                        d="M10 3 5 8l5 5"
                         stroke="currentColor"
                         strokeWidth="1.4"
                         strokeLinecap="round"

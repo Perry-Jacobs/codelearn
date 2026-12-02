@@ -3,10 +3,12 @@ const VOID_ELEMENTS = new Set([
   'base',
   'br',
   'col',
+  'command',
   'embed',
   'hr',
   'img',
   'input',
+  'keygen',
   'link',
   'meta',
   'param',
@@ -22,9 +24,12 @@ const BLOCK_ELEMENTS = new Set([
   'article',
   'aside',
   'blockquote',
+  'caption',
+  'colgroup',
   'dd',
   'details',
   'div',
+  'dialog',
   'dl',
   'dt',
   'fieldset',
@@ -39,15 +44,28 @@ const BLOCK_ELEMENTS = new Set([
   'h5',
   'h6',
   'header',
+  'hgroup',
   'hr',
   'li',
   'main',
+  'legend',
+  'menu',
   'nav',
+  'noscript',
   'ol',
+  'optgroup',
+  'option',
   'p',
   'pre',
   'section',
+  'summary',
   'table',
+  'tbody',
+  'td',
+  'tfoot',
+  'th',
+  'thead',
+  'tr',
   'ul',
 ])
 
@@ -61,8 +79,7 @@ function isNameCharacter(char: string): boolean {
   return /[A-Za-z0-9:-]/.test(char)
 }
 
-function findRawTextClose(source: string, name: string, start: number): number {
-  const lower = source.toLowerCase()
+function findRawTextClose(lower: string, name: string, start: number): number {
   let searchFrom = start
 
   while (searchFrom < lower.length) {
@@ -105,6 +122,8 @@ function findTagEnd(source: string, start: number): number {
  */
 export function validateTagStructure(source: string): TagValidation {
   const stack: { name: string }[] = []
+  const lowerSource = source.toLowerCase()
+  let foreignDepth = 0
   let index = 0
 
   while (index < source.length) {
@@ -161,6 +180,13 @@ export function validateTagStructure(source: string): TagValidation {
     const selfClosing = !closing && /\/\s*$/.test(beforeEnd)
 
     if (closing) {
+      if (beforeEnd.trim() !== '') {
+        return {
+          ok: false,
+          message: `Closing tag </${name}> cannot have attributes.`,
+        }
+      }
+
       if (VOID_ELEMENTS.has(name)) {
         return {
           ok: false,
@@ -179,6 +205,10 @@ export function validateTagStructure(source: string): TagValidation {
           message: `Closing tag </${name}> does not match <${last.name}>.`,
         }
       }
+
+      if ((name === 'svg' || name === 'math') && foreignDepth > 0) {
+        foreignDepth -= 1
+      }
     } else {
       if (BLOCK_ELEMENTS.has(name) && stack.some((entry) => entry.name === 'p')) {
         return {
@@ -190,19 +220,23 @@ export function validateTagStructure(source: string): TagValidation {
       if (VOID_ELEMENTS.has(name)) {
         // Void elements never go on the stack, whether written as <img> or <img />.
       } else if (selfClosing) {
-        return {
-          ok: false,
-          message: `<${name} /> is not valid HTML. Only void elements can self-close; write <${name}></${name}> instead.`,
+        // SVG and MathML allow self-closing tags; HTML does not.
+        if (foreignDepth === 0 && name !== 'svg' && name !== 'math') {
+          return {
+            ok: false,
+            message: `<${name} /> is not valid HTML. Only void elements can self-close; write <${name}></${name}> instead.`,
+          }
         }
       } else {
         stack.push({ name })
+        if (name === 'svg' || name === 'math') foreignDepth += 1
       }
     }
 
     index = tagEnd + 1
 
     if (!closing && !selfClosing && RAW_TEXT_ELEMENTS.has(name)) {
-      const closeIndex = findRawTextClose(source, name, index)
+      const closeIndex = findRawTextClose(lowerSource, name, index)
       if (closeIndex === -1) {
         return { ok: false, message: `<${name}> is not closed.` }
       }

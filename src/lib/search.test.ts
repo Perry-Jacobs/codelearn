@@ -123,6 +123,27 @@ describe('searchLessons', () => {
     expect(results[0]!.lesson.id).toBe('title-hit')
   })
 
+  it('matches words that appear in different fields of the same lesson', () => {
+    const local = makeLanguage('x', [
+      makeLesson({
+        id: 'cross-field',
+        title: 'Flexbox layout',
+        summary: '',
+        sections: [{ type: 'text', content: 'Learn about grid alignment.' }],
+      }),
+    ])
+    const results = searchLessons(buildSearchIndex([local]), 'flexbox grid')
+    expect(results.map((result) => result.lesson.id)).toEqual(['cross-field'])
+  })
+
+  it('ignores common stop words', () => {
+    const withoutStopWords = searchLessons(index, 'flexbox')
+    const withStopWords = searchLessons(index, 'the flexbox')
+    expect(withStopWords.map((result) => result.lesson.id)).toEqual(
+      withoutStopWords.map((result) => result.lesson.id),
+    )
+  })
+
   it('is case-insensitive and ignores surrounding whitespace', () => {
     const results = searchLessons(index, '  FLEXBOX  ')
     expect(results.length).toBe(searchLessons(index, 'flexbox').length)

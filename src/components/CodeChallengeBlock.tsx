@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useState } from 'react'
 import type { CodeChallengeCheck, CodeChallengeSection } from '../content/types'
 import { validateTagStructure } from '../lib/html-validation'
 import { withRootBase } from '../lib/preview-base'
@@ -39,7 +39,13 @@ function validateCheck(
     return true
   }
 
-  const element = doc.querySelector(check.selector)
+  let element: Element | null = null
+  try {
+    element = doc.querySelector(check.selector)
+  } catch {
+    // An authoring typo should fail the check, not crash the whole page.
+    return false
+  }
   if (!element) return false
 
   if (check.text !== undefined) {
@@ -118,6 +124,7 @@ export function CodeChallengeBlock({
 
   function updateCode(next: string) {
     setCode(next)
+    setShowHint(false)
     if (checked) {
       setChecked(false)
       setResults([])
@@ -142,10 +149,11 @@ export function CodeChallengeBlock({
     setCode(section.solution)
     setChecked(false)
     setResults([])
+    setShowHint(false)
     setShowSolution(true)
   }
 
-  const headingId = `code-challenge-${section.title.replace(/\s+/g, '-').toLowerCase()}`
+  const headingId = useId()
 
   return (
     <section
@@ -384,6 +392,9 @@ export function CodeChallengeBlock({
                   {result.passed ? '✓' : '✕'}
                 </span>
                 <span className={result.passed ? 'text-zinc-400' : 'text-zinc-300'}>
+                  <span className="sr-only">
+                    {result.passed ? 'Passed: ' : 'Not yet: '}
+                  </span>
                   {result.message}
                 </span>
               </li>

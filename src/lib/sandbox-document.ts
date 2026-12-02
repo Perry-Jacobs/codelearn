@@ -27,6 +27,11 @@ export function escapeScript(code: string): string {
   return code.replace(/<\/script/gi, '<\\/script')
 }
 
+/** Prevent user CSS from closing the host <style> element. */
+export function escapeStyle(css: string): string {
+  return css.replace(/<\/style/gi, '<\\/style')
+}
+
 /**
  * Runs first, before user code. Overrides console methods to forward output
  * to the parent window, and reports uncaught errors the same way.
@@ -35,6 +40,14 @@ const BOOTSTRAP = `(function () {
   var FLAG = '${SANDBOX_MESSAGE_FLAG}';
   function format(value) {
     if (typeof value === 'string') return value;
+    if (value === undefined) return 'undefined';
+    if (typeof value === 'number' && Number.isNaN(value)) return 'NaN';
+    if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
+    if (typeof value === 'function') return '[Function ' + (value.name || 'anonymous') + ']';
+    if (typeof value === 'bigint') return String(value) + 'n';
+    if (typeof Node !== 'undefined' && value instanceof Node) {
+      return value.nodeType === 1 ? value.outerHTML : String(value.textContent || value);
+    }
     try { return JSON.stringify(value); } catch (error) { return String(value); }
   }
   function send(level, args) {
@@ -67,7 +80,7 @@ export function composeSandboxDocument(section: PlaygroundSection): string {
 <head>
 <meta charset="utf-8" />
 <style>
-${section.css}
+${escapeStyle(section.css)}
 </style>
 </head>
 <body>
@@ -88,5 +101,6 @@ export function isSandboxMessage(
   const record = data as Record<string, unknown>
   if (record[SANDBOX_MESSAGE_FLAG] !== true) return false
   if (!source || !iframe || source !== iframe.contentWindow) return false
+  if (typeof record.text !== 'string' || record.text.length > 10_000) return false
   return record.level === 'log' || record.level === 'info' || record.level === 'warn' || record.level === 'error'
 }

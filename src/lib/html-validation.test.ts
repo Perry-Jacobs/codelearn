@@ -109,6 +109,19 @@ describe('validateTagStructure', () => {
     })
   })
 
+  it('accepts self-closing SVG and MathML children', () => {
+    expect(validateTagStructure('<svg><path d="M0 0" /></svg>')).toEqual({ ok: true })
+    expect(validateTagStructure('<svg />')).toEqual({ ok: true })
+    expect(validateTagStructure('<math><mi /></math>')).toEqual({ ok: true })
+  })
+
+  it('rejects closing tags with attributes', () => {
+    expect(validateTagStructure('<div>x</div class="y">')).toEqual({
+      ok: false,
+      message: 'Closing tag </div> cannot have attributes.',
+    })
+  })
+
   it('rejects self-closing non-void elements', () => {
     expect(validateTagStructure('<div />')).toEqual({
       ok: false,

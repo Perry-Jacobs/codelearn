@@ -15,8 +15,8 @@ export function Footer() {
             </span>
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-6 text-zinc-500">
-            Short, focused lessons for the web. Start with HTML, then learn CSS, and prove
-            it with a quiz.
+            Short, focused lessons for the web. Start with HTML, add CSS, then learn
+            JavaScript — and prove it with a quiz.
           </p>
         </div>
 

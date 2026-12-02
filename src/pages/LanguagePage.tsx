@@ -24,7 +24,7 @@ const DIFFICULTY_STYLES: Record<Language['difficulty'], string> = {
 export function LanguagePage() {
   const { languageId } = useParams()
   const language = getLanguage(languageId)
-  useDocumentTitle(language ? `${language.name} course` : undefined)
+  useDocumentTitle(language ? `${language.name} course` : 'Page not found')
   const { completed, isComplete, bestScore } = useProgress()
 
   if (!language) return <NotFound />

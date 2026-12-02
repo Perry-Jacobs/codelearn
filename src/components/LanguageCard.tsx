@@ -18,7 +18,7 @@ export function LanguageCard({
   language: Language
   progress: CourseProgress
 }) {
-  const comingSoon = Boolean(language.comingSoon)
+  const comingSoon = Boolean(language.comingSoon) || language.lessons.length === 0
   const cardClassName = cn(
     'group relative flex flex-col gap-5 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition duration-300',
     comingSoon
@@ -100,6 +100,7 @@ export function LanguageCard({
   if (comingSoon) {
     return (
       <div
+        role="group"
         className={cardClassName}
         style={{ '--accent': language.accent } as CSSProperties}
         aria-label={`${language.name} — coming soon`}

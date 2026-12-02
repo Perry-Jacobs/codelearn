@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { PracticeBlank, PracticeSection } from '../content/types'
 import { normalizeAnswer } from '../lib/answer'
 import { cn } from '../lib/utils'
@@ -25,15 +25,17 @@ function isBlankCorrect(blank: PracticeBlank, value: string): boolean {
   return blank.answers.some((answer) => normalizeAnswer(answer) === normalized)
 }
 
+type BlankStatus = 'correct' | 'wrong' | null
+
 function PracticeInput({
   blank,
   value,
-  checked,
+  status,
   onChange,
 }: {
   blank: PracticeBlank
   value: string
-  checked: boolean
+  status: BlankStatus
   onChange: (value: string) => void
 }) {
   const measureRef = useRef<HTMLSpanElement>(null)
@@ -47,8 +49,8 @@ function PracticeInput({
     setWidth(Math.max(60, Math.ceil(measure.getBoundingClientRect().width) + 32))
   }, [value])
 
-  const correct = checked && isBlankCorrect(blank, value)
-  const wrong = checked && !isBlankCorrect(blank, value)
+  const correct = status === 'correct'
+  const wrong = status === 'wrong'
 
   return (
     <>
@@ -62,6 +64,7 @@ function PracticeInput({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-label={blank.hint ?? 'Fill in the blank'}
+        aria-invalid={wrong}
         placeholder="type"
         spellCheck={false}
         autoComplete="off"
@@ -89,6 +92,7 @@ export function PracticeBlock({
   const [values, setValues] = useState<Record<string, string>>({})
   const [checked, setChecked] = useState(false)
   const [showHint, setShowHint] = useState(false)
+  const headingId = useId()
 
   const parts = useMemo(
     () => section.template.split(/(\{\{[^}]+\}\})/g),
@@ -99,15 +103,37 @@ export function PracticeBlock({
     [section.blanks],
   )
 
-  const allFilled = section.blanks.every(
-    (blank) => (values[blank.id] ?? '').trim().length > 0,
-  )
-  const allCorrect = section.blanks.every((blank) =>
-    isBlankCorrect(blank, values[blank.id] ?? ''),
-  )
+  const blanks = useMemo(() => {
+    const used = new Set(
+      parts
+        .map((part) => part.match(/^\{\{([^}]+)\}\}$/)?.[1]?.trim())
+        .filter((id): id is string => Boolean(id)),
+    )
+    return section.blanks.filter((blank) => used.has(blank.id))
+  }, [parts, section.blanks])
+
+  // Compute each blank's status once per render instead of twice per input.
+  const statuses = useMemo(() => {
+    const next = new Map<string, BlankStatus>()
+    for (const blank of blanks) {
+      const value = values[blank.id] ?? ''
+      next.set(
+        blank.id,
+        value.trim() ? (isBlankCorrect(blank, value) ? 'correct' : 'wrong') : null,
+      )
+    }
+    return next
+  }, [blanks, values])
+
+  const allFilled =
+    blanks.length > 0 &&
+    blanks.every((blank) => (values[blank.id] ?? '').trim().length > 0)
+  const allCorrect =
+    blanks.length > 0 && blanks.every((blank) => statuses.get(blank.id) === 'correct')
 
   function updateValue(id: string, value: string) {
     setValues((current) => ({ ...current, [id]: value }))
+    setShowHint(false)
     if (checked) setChecked(false)
   }
 
@@ -129,7 +155,7 @@ export function PracticeBlock({
         borderColor: `${accent}33`,
         backgroundColor: `${accent}08`,
       }}
-      aria-labelledby={`practice-${section.title.replace(/\s+/g, '-').toLowerCase()}`}
+      aria-labelledby={headingId}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -140,7 +166,7 @@ export function PracticeBlock({
             Try it yourself
           </p>
           <h3
-            id={`practice-${section.title.replace(/\s+/g, '-').toLowerCase()}`}
+            id={headingId}
             className="mt-1 text-base font-semibold text-zinc-100"
           >
             {section.title}
@@ -148,7 +174,7 @@ export function PracticeBlock({
           <p className="mt-1 text-sm leading-6 text-zinc-400">{section.instructions}</p>
         </div>
         <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500">
-          {section.blanks.length} blank{section.blanks.length === 1 ? '' : 's'}
+          {blanks.length} blank{blanks.length === 1 ? '' : 's'}
         </span>
       </div>
 
@@ -166,7 +192,7 @@ export function PracticeBlock({
                 key={index}
                 blank={blank}
                 value={values[blank.id] ?? ''}
-                checked={checked}
+                status={checked ? (statuses.get(blank.id) ?? null) : null}
                 onChange={(value) => updateValue(blank.id, value)}
               />
             )

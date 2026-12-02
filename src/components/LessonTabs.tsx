@@ -151,8 +151,9 @@ function saveActiveChapter(lessonKey: string, chapterId: string) {
 function CompletionToast({ title, accent }: { title: string; accent: string }) {
   return (
     <div
+      role="status"
+      aria-live="polite"
       className="pointer-events-none fixed inset-x-4 bottom-4 z-50 sm:left-auto sm:right-6 sm:w-80"
-      aria-hidden="true"
     >
       <div
         className="lesson-toast relative overflow-hidden rounded-2xl border bg-zinc-900/95 p-4 shadow-2xl backdrop-blur"
@@ -217,11 +218,12 @@ export function LessonTabs({
   // stored last-viewed chapter; an invalid value falls back to storage.
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedChapter = searchParams.get('chapter')
-  const initialChapter =
+  const [initialChapter] = useState(() =>
     requestedChapter && tabIds.has(requestedChapter)
       ? requestedChapter
-      : (readActiveChapter(lessonKey, tabIds) ?? tabs[0]?.id ?? 'overview')
-  const [activeId, setActiveId] = useState(initialChapter)
+      : (readActiveChapter(lessonKey, tabIds) ?? tabs[0]?.id ?? 'overview'),
+  )
+  const [fallbackId, setFallbackId] = useState(initialChapter)
   const [visited, setVisited] = useState<Set<string>>(() => {
     if (complete) return new Set(tabIds)
 
@@ -239,12 +241,27 @@ export function LessonTabs({
   })
   const [celebrate, setCelebrate] = useState(false)
 
+  // The URL is the source of truth when it names a real chapter, so deep links
+  // and browser back/forward work without copying it into state. The fallback
+  // covers lessons opened without a query string.
+  const activeId =
+    requestedChapter && tabIds.has(requestedChapter) ? requestedChapter : fallbackId
+  const visitedWithActive = useMemo(() => {
+    if (complete || visited.has(activeId)) return visited
+    return new Set(visited).add(activeId)
+  }, [complete, visited, activeId])
+
+  useEffect(() => {
+    if (!requestedChapter || tabIds.has(requestedChapter)) return
+    setSearchParams({ chapter: activeId }, { replace: true })
+  }, [requestedChapter, activeId, tabIds, setSearchParams])
+
   const activeIndex = Math.max(
     0,
     tabs.findIndex((tab) => tab.id === activeId),
   )
   const activeTab = tabs[activeIndex] ?? tabs[0]
-  const tabVisited = (id: string) => complete || visited.has(id)
+  const tabVisited = (id: string) => complete || visitedWithActive.has(id)
   const visitedCount = tabs.reduce(
     (count, tab) => count + (tabVisited(tab.id) ? 1 : 0),
     0,
@@ -255,8 +272,8 @@ export function LessonTabs({
   const [chaptersOpen, setChaptersOpen] = useState(false)
 
   useEffect(() => {
-    saveVisitedSteps(lessonKey, visited)
-  }, [lessonKey, visited])
+    saveVisitedSteps(lessonKey, visitedWithActive)
+  }, [lessonKey, visitedWithActive])
 
   useEffect(() => {
     saveActiveChapter(lessonKey, activeId)
@@ -288,7 +305,7 @@ export function LessonTabs({
   }
 
   function selectTab(id: string) {
-    setActiveId(id)
+    setFallbackId(id)
     setVisited((current) => {
       if (current.has(id)) return current
       return new Set(current).add(id)
@@ -552,9 +569,7 @@ export function LessonTabs({
             className={cn(
               'hidden max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain rounded-xl border border-white/10 transition-all duration-200 lg:block',
               chaptersRail.collapsed
-                ? chaptersRail.expanded
-                  ? 'z-30 w-[190px] bg-zinc-950 p-2.5 shadow-2xl'
-                  : 'w-14 bg-white/[0.02] p-2'
+                ? 'w-14 bg-white/[0.02] p-2'
                 : 'w-full bg-white/[0.02] p-2.5',
             )}
           >
@@ -566,21 +581,9 @@ export function LessonTabs({
                   </p>
                   <button
                     type="button"
-                    onClick={
-                      chaptersRail.collapsed
-                        ? chaptersRail.expand
-                        : chaptersRail.collapse
-                    }
-                    aria-label={
-                      chaptersRail.collapsed
-                        ? 'Keep chapter sidebar open'
-                        : 'Collapse chapter sidebar'
-                    }
-                    title={
-                      chaptersRail.collapsed
-                        ? 'Keep chapter sidebar open'
-                        : 'Collapse chapter sidebar'
-                    }
+                    onClick={chaptersRail.collapse}
+                    aria-label="Collapse chapter sidebar"
+                    title="Collapse chapter sidebar"
                     className="shrink-0 rounded-md border border-white/10 p-1.5 text-zinc-500 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-zinc-200"
                   >
                     <svg
@@ -590,9 +593,7 @@ export function LessonTabs({
                       className="h-3 w-3"
                     >
                       <path
-                        d={
-                          chaptersRail.collapsed ? 'm6 3 5 5-5 5' : 'M10 3 5 8l5 5'
-                        }
+                        d="M10 3 5 8l5 5"
                         stroke="currentColor"
                         strokeWidth="1.4"
                         strokeLinecap="round"

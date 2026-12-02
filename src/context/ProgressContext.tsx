@@ -22,14 +22,20 @@ function loadProgress(): ProgressState {
 
     const record = parsed as Partial<ProgressState>
     const completed = Array.isArray(record.completed)
-      ? record.completed.filter((item): item is string => typeof item === 'string')
+      ? Array.from(
+          new Set(
+            record.completed.filter(
+              (item): item is string => typeof item === 'string' && item.length > 0,
+            ),
+          ),
+        )
       : []
 
     const bestScores: Record<string, number> = {}
     if (typeof record.bestScores === 'object' && record.bestScores !== null) {
       for (const [key, value] of Object.entries(record.bestScores)) {
         if (typeof value === 'number' && Number.isFinite(value)) {
-          bestScores[key] = value
+          bestScores[key] = Math.max(0, Math.min(100, Math.round(value)))
         }
       }
     }
@@ -83,7 +89,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       const rounded = Math.max(0, Math.min(100, Math.round(percent)))
       const previousBest = current.bestScores[key] ?? 0
       const bestScores =
-        rounded > previousBest
+        rounded > previousBest || !(key in current.bestScores)
           ? { ...current.bestScores, [key]: rounded }
           : current.bestScores
 
@@ -97,18 +103,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         return current
       }
 
-      const next = { completed, bestScores }
-      // Save immediately so a quiz result is not lost if the tab is closed
-      // right after submitting.
-      persistProgress(next)
-      return next
+      // Persistence is handled by the effect above. Keeping the updater pure
+      // avoids duplicate writes when React invokes it more than once.
+      return { completed, bestScores }
     })
   }, [])
 
   const resetProgress = useCallback(() => {
-    const next = { completed: [], bestScores: {} }
-    persistProgress(next)
-    setState(next)
+    setState({ completed: [], bestScores: {} })
   }, [])
 
   const value = useMemo<ProgressContextValue>(

@@ -44,25 +44,23 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false)
   const [previewOpen, setPreviewOpen] = useState(false)
-  const [draft, setDraft] = useState(code)
-  const [previewCode, setPreviewCode] = useState(code)
-  const [lastCode, setLastCode] = useState(code)
+  const [draftState, setDraftState] = useState(() => ({ code, value: code }))
+  const [previewState, setPreviewState] = useState(() => ({ code, value: code }))
   const [editorInView, setEditorInView] = useState(
     () => typeof IntersectionObserver === 'undefined',
   )
   const codePanelRef = useRef<HTMLDivElement>(null)
   const copyTimerRef = useRef<number | null>(null)
+  // Derive from the prop so a parent re-render never needs a render-phase
+  // setState, while local edits survive unrelated re-renders.
+  const draft = draftState.code === code ? draftState.value : code
+  const previewCode = previewState.code === code ? previewState.value : code
+  const setDraft = (value: string) => setDraftState({ code, value })
   const canPreview = showPreview && language === 'html'
   const editable = canPreview
   const showEditor = editable && active && editorInView
   const edited = draft !== code
   const highlighted = useMemo(() => highlightCode(draft, language), [draft, language])
-
-  if (code !== lastCode) {
-    setLastCode(code)
-    setDraft(code)
-    setPreviewCode(code)
-  }
 
   useEffect(() => {
     if (!editable || !active || editorInView) return
@@ -86,9 +84,12 @@ export function CodeBlock({
 
   useEffect(() => {
     if (draft === previewCode) return
-    const timer = window.setTimeout(() => setPreviewCode(draft), PREVIEW_DELAY)
+    const timer = window.setTimeout(
+      () => setPreviewState({ code, value: draft }),
+      PREVIEW_DELAY,
+    )
     return () => window.clearTimeout(timer)
-  }, [draft, previewCode])
+  }, [code, draft, previewCode])
 
   async function copyCode() {
     try {
@@ -124,8 +125,8 @@ export function CodeBlock({
   )
 
   function resetCode() {
-    setDraft(code)
-    setPreviewCode(code)
+    setDraftState({ code, value: code })
+    setPreviewState({ code, value: code })
   }
 
   return (
@@ -245,11 +246,17 @@ export function CodeBlock({
               aria-hidden={!previewOpen}
               inert={!previewOpen}
             >
-              <HtmlPreview
-                code={previewCode}
-                title={`${caption ?? languageLabel(language)} preview`}
-                className="h-[360px]"
-              />
+              {previewOpen ? (
+                <HtmlPreview
+                  code={previewCode}
+                  title={`${caption ?? languageLabel(language)} preview`}
+                  className="h-[360px]"
+                />
+              ) : (
+                <div className="flex h-[360px] items-center justify-center bg-zinc-950 text-xs text-zinc-500">
+                  Open the preview to render this example.
+                </div>
+              )}
             </div>
           </div>
         </div>

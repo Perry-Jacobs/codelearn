@@ -30,12 +30,21 @@ function warn(message: string) {
 
 function auditQuiz(language: Language, lesson: Lesson) {
   const seenIds = new Set<string>()
+  const seenQuestions = new Set<string>()
 
   lesson.quiz.forEach((question: QuizQuestion) => {
     if (seenIds.has(question.id)) {
       report(`${language.id}/${lesson.id}: duplicate quiz id "${question.id}"`)
     }
     seenIds.add(question.id)
+
+    const normalizedQuestion = question.question.trim().toLowerCase().replace(/\s+/g, ' ')
+    if (seenQuestions.has(normalizedQuestion)) {
+      report(
+        `${language.id}/${lesson.id}: duplicate question text "${question.question}"`,
+      )
+    }
+    seenQuestions.add(normalizedQuestion)
 
     if (question.type === 'input') {
       if (!question.acceptedAnswers?.length) {
@@ -86,6 +95,9 @@ function auditSection(
     if (!practice.blanks.length) report(`${where}: practice section has no blanks`)
 
     const ids = new Set(practice.blanks.map((blank) => blank.id))
+    if (ids.size !== practice.blanks.length) {
+      report(`${where}: duplicate practice blank ids`)
+    }
     const used = new Set<string>()
     const pattern = /\{\{([^}]+)\}\}/g
     let match: RegExpExecArray | null

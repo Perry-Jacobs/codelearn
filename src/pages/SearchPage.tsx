@@ -84,7 +84,11 @@ export function SearchPage() {
           <span className="text-zinc-500">
             <SearchIcon />
           </span>
+          <label htmlFor="lesson-search" className="sr-only">
+            Search lessons
+          </label>
           <input
+            id="lesson-search"
             ref={inputRef}
             type="search"
             value={input}

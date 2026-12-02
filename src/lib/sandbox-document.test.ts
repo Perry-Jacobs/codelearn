@@ -3,6 +3,7 @@ import type { PlaygroundSection } from '../content/types'
 import {
   composeSandboxDocument,
   escapeScript,
+  escapeStyle,
   isSandboxMessage,
 } from './sandbox-document'
 
@@ -24,6 +25,12 @@ describe('escapeScript', () => {
 
   it('leaves code without closing tags untouched', () => {
     expect(escapeScript('console.log("hi");')).toBe('console.log("hi");')
+  })
+})
+
+describe('escapeStyle', () => {
+  it('escapes a closing style tag in user CSS', () => {
+    expect(escapeStyle('</style>')).toBe('<\\/style>')
   })
 })
 
@@ -52,6 +59,15 @@ describe('composeSandboxDocument', () => {
     expect(doc).not.toContain("const bad = '</script>'")
     expect(doc).toContain("const bad = '<\\/script>'")
   })
+
+  it('escapes a closing style tag inside user CSS', () => {
+    const doc = composeSandboxDocument({
+      ...section,
+      css: 'p::after { content: "</style>"; }',
+    })
+    expect(doc).not.toContain('content: "</style>"')
+    expect(doc).toContain('content: "<\\/style>"')
+  })
 })
 
 describe('isSandboxMessage', () => {
@@ -70,5 +86,8 @@ describe('isSandboxMessage', () => {
     expect(isSandboxMessage(good, otherWindow, iframe)).toBe(false)
     expect(isSandboxMessage(good, null, iframe)).toBe(false)
     expect(isSandboxMessage(good, fakeWindow, null)).toBe(false)
+    expect(
+      isSandboxMessage({ __codelearnSandbox: true, level: 'log', text: 42 }, fakeWindow, iframe),
+    ).toBe(false)
   })
 })
